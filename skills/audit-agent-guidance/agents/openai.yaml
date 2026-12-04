@@ -1,0 +1,5 @@
+interface:
+  display_name: "Audit agent guidance"
+  short_description: "Replace agent docs with checks, then ablate what's left"
+policy:
+  allow_implicit_invocation: false
