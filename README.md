@@ -16,5 +16,6 @@ source with a local path or git URL if you install from a clone.
 
 | Skill | What it does |
 | --- | --- |
+| [`db-diagram`](skills/db-diagram/SKILL.md) | Draws a database schema, or a change to one, as a pannable and zoomable HTML diagram. The agent writes the schema as JSON and a small Node script builds the page. |
 | [`audit-agent-guidance`](skills/audit-agent-guidance/SKILL.md) | Turns agent-facing prose into code, types, lints and tests, then runs a blinded ablation eval to keep only the text that measurably helps. Borrowed from Lauren Tan ([@poteto](https://github.com/poteto)). |
 

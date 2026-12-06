@@ -1,0 +1,85 @@
+{
+  "title": "Shop database: add order notes, drop coupons",
+  "groups": [
+    { "id": "people", "label": "People" },
+    { "id": "orders", "label": "Orders" }
+  ],
+  "tables": [
+    {
+      "name": "customers",
+      "group": "people",
+      "columns": [
+        { "name": "id", "type": "uuid", "pk": true },
+        { "name": "email", "type": "text" },
+        { "name": "display_name", "type": "text", "nullable": true },
+        { "name": "created_at", "type": "timestamptz", "default": "now()" }
+      ],
+      "indexes": ["UNIQUE customers_email (lower(email))"]
+    },
+    {
+      "name": "addresses",
+      "group": "people",
+      "columns": [
+        { "name": "id", "type": "uuid", "pk": true },
+        { "name": "customer_id", "type": "uuid", "fk": "customers.id" },
+        { "name": "country", "type": "text", "check": "length(country) = 2" },
+        { "name": "lines", "type": "jsonb", "note": "street, city and postcode" }
+      ],
+      "indexes": ["addresses_customer (customer_id)"]
+    },
+    {
+      "name": "orders",
+      "group": "orders",
+      "diff": "changed",
+      "columns": [
+        { "name": "id", "type": "uuid", "pk": true },
+        { "name": "customer_id", "type": "uuid", "fk": "customers.id" },
+        { "name": "ship_to", "type": "uuid", "nullable": true, "fk": "addresses.id" },
+        {
+          "name": "status",
+          "type": "text",
+          "check": "status IN ('open', 'paid', 'shipped', 'cancelled')",
+          "diff": "changed",
+          "note": "'cancelled' is new"
+        },
+        { "name": "coupon_id", "type": "uuid", "nullable": true, "fk": "coupons.id", "diff": "removed" },
+        { "name": "placed_at", "type": "timestamptz" }
+      ],
+      "indexes": ["orders_customer (customer_id, placed_at DESC)"]
+    },
+    {
+      "name": "order_lines",
+      "group": "orders",
+      "columns": [
+        { "name": "order_id", "type": "uuid", "pk": true, "fk": "orders.id" },
+        { "name": "line_number", "type": "integer", "pk": true },
+        { "name": "sku", "type": "text" },
+        { "name": "quantity", "type": "integer", "check": "quantity > 0" },
+        { "name": "unit_price_cents", "type": "integer" }
+      ]
+    },
+    {
+      "name": "order_notes",
+      "group": "orders",
+      "diff": "added",
+      "note": "Free text a support agent attaches to an order.",
+      "columns": [
+        { "name": "id", "type": "uuid", "pk": true },
+        { "name": "order_id", "type": "uuid", "fk": "orders.id" },
+        { "name": "body", "type": "text" },
+        { "name": "written_at", "type": "timestamptz", "default": "now()" }
+      ],
+      "indexes": ["order_notes_order (order_id)"]
+    },
+    {
+      "name": "coupons",
+      "group": "orders",
+      "diff": "removed",
+      "columns": [
+        { "name": "id", "type": "uuid", "pk": true },
+        { "name": "code", "type": "text" },
+        { "name": "percent_off", "type": "integer" }
+      ]
+    }
+  ]
+}

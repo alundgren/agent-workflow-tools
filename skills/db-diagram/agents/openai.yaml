@@ -1,0 +1,5 @@
+interface:
+  display_name: "Database diagram"
+  short_description: "Draw a schema or schema change as a zoomable diagram"
+policy:
+  allow_implicit_invocation: true

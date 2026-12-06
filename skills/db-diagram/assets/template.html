@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Database diagram</title>
+<style>
+  :root {
+    --bg: var(--background, #0f1117);
+    --fg: var(--foreground, #e6e9ef);
+    --muted-fg: var(--muted-foreground, #8b93a7);
+    --surface: var(--card, #171b24);
+    --surface-2: var(--secondary, #1f2533);
+    --line: var(--border, rgba(255, 255, 255, 0.11));
+    --accent-col: var(--primary, #5b9cf6);
+    --ok: var(--success, #34d399);
+    --warn: var(--warning, #f59e0b);
+    --err: var(--destructive, #f87171);
+    --sans: var(--font-sans, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif);
+    --mono: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--sans);
+    color: var(--fg);
+    background: var(--bg);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    cursor: default;
+    user-select: none;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    outline: none;
+  }
+  .viewport.space-pan { cursor: grab; }
+  .viewport.panning { cursor: grabbing; }
+  .viewport.zoom-in { cursor: zoom-in; }
+  .viewport.zoom-out { cursor: zoom-out; }
+
+  .world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .group {
+    position: absolute;
+    border-radius: 14px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.02);
+    pointer-events: none;
+  }
+  .group-label {
+    position: absolute;
+    left: 14px;
+    top: -12px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-fg);
+    white-space: nowrap;
+  }
+  .world[data-zoom-level="far"] .group {
+    border-style: solid;
+    border-width: 2px;
+    background: rgba(91, 156, 246, 0.05);
+  }
+  .world[data-zoom-level="far"] .group-label {
+    font-size: 17px;
+    top: -16px;
+    color: var(--fg);
+    border-color: rgba(91, 156, 246, 0.45);
+  }
+
+  svg.edges {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .fk-path {
+    fill: none;
+    stroke: rgba(148, 163, 184, 0.42);
+    stroke-width: 1.6;
+  }
+  .fk-path.diff-added { stroke: var(--ok); stroke-width: 2.2; }
+  .fk-path.diff-removed { stroke: var(--err); stroke-dasharray: 5 4; stroke-width: 2; }
+  .fk-path.highlighted { stroke: var(--accent-col); stroke-width: 2.6; opacity: 1; }
+  .fk-path.dimmed { opacity: 0.12; }
+
+  .table {
+    position: absolute;
+    width: 270px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    cursor: grab;
+    overflow: hidden;
+  }
+  .viewport.space-pan .table,
+  .viewport.panning .table,
+  .viewport.zoom-in .table,
+  .viewport.zoom-out .table { pointer-events: none; }
+  .table:hover { border-color: var(--accent-col); }
+  .table.dragging { cursor: grabbing; z-index: 30; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
+  .table.selected { border-color: var(--accent-col); box-shadow: 0 0 0 2px rgba(91, 156, 246, 0.35); }
+  .table.dimmed { opacity: 0.22; }
+
+  .table.diff-added { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35); }
+  .table.diff-changed { border-color: var(--warn); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.3); }
+  .table.diff-removed { border-color: var(--err); border-style: dashed; opacity: 0.78; }
+
+  .table-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .table.diff-added .table-head { background: rgba(52, 211, 153, 0.13); }
+  .table.diff-changed .table-head { background: rgba(245, 158, 11, 0.12); }
+  .table.diff-removed .table-head { background: rgba(248, 113, 113, 0.14); }
+
+  .table-name {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .table.diff-removed .table-name { text-decoration: line-through; color: var(--err); }
+  .spacer { flex: 1; }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--muted-fg);
+  }
+  .badge.added { background: rgba(52, 211, 153, 0.24); color: var(--ok); }
+  .badge.changed { background: rgba(245, 158, 11, 0.24); color: var(--warn); }
+  .badge.removed { background: rgba(248, 113, 113, 0.24); color: var(--err); }
+
+  .table-note {
+    padding: 5px 10px;
+    font-size: 11px;
+    color: var(--muted-fg);
+    border-bottom: 1px solid var(--line);
+    white-space: normal;
+  }
+
+  /* Far: table names only. Middle: keys and changed columns. Near: everything. */
+  .world[data-zoom-level="far"] .table-body,
+  .world[data-zoom-level="far"] .table-note,
+  .world[data-zoom-level="far"] .table-foot { display: none; }
+  .world[data-zoom-level="far"] .table-head { padding: 14px; border-bottom: none; }
+  .world[data-zoom-level="far"] .table-name { font-size: 17px; }
+  .world[data-zoom-level="far"] .badge { font-size: 12px; padding: 2px 6px; }
+
+  .world[data-zoom-level="middle"] .column.plain,
+  .world[data-zoom-level="middle"] .column-detail,
+  .world[data-zoom-level="middle"] .table-note,
+  .world[data-zoom-level="middle"] .table-foot { display: none; }
+
+  .table-body { padding: 4px 0; }
+  .column {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .column.diff-added { background: rgba(52, 211, 153, 0.14); }
+  .column.diff-changed { background: rgba(245, 158, 11, 0.14); }
+  .column.diff-removed { background: rgba(248, 113, 113, 0.14); text-decoration: line-through; opacity: 0.85; }
+  .column-key {
+    width: 24px;
+    font-size: 9.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .column-key.pk { color: var(--warn); }
+  .column-key.fk { color: var(--accent-col); }
+  .column-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .column-type { color: var(--muted-fg); margin-left: auto; font-size: 10.5px; white-space: nowrap; }
+  .column-detail {
+    padding: 1px 10px 4px 40px;
+    font-family: var(--mono);
+    font-size: 9.8px;
+    color: var(--muted-fg);
+    overflow-wrap: anywhere;
+  }
+  .column-detail .note { color: var(--warn); }
+
+  .table-foot {
+    border-top: 1px solid var(--line);
+    padding: 6px 10px;
+    background: rgba(0, 0, 0, 0.16);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted-fg);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .index { display: flex; gap: 5px; align-items: baseline; overflow-wrap: anywhere; }
+  .index-key { font-weight: 700; color: var(--fg); opacity: 0.75; flex-shrink: 0; }
+
+  .zoom-bar {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 3px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  .zoom-button {
+    border: none;
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .zoom-button:hover { background: rgba(255, 255, 255, 0.08); }
+  .zoom-button.percent { font-family: var(--mono); font-size: 11px; min-width: 44px; text-align: center; }
+  .zoom-divider { width: 1px; height: 14px; background: var(--line); margin: 0 2px; }
+</style>
+</head>
+<body>
+<div class="viewport" id="viewport" tabindex="0">
+  <div class="world" id="world" data-zoom-level="near">
+    <div id="groups-layer"></div>
+    <svg class="edges" id="edges-svg"></svg>
+    <div id="tables-layer"></div>
+  </div>
+  <div class="zoom-bar">
+    <button class="zoom-button" id="zoom-out" aria-label="Zoom out">−</button>
+    <button class="zoom-button percent" id="zoom-reset" title="Reset to 100%">100%</button>
+    <button class="zoom-button" id="zoom-in" aria-label="Zoom in">+</button>
+    <span class="zoom-divider"></span>
+    <button class="zoom-button" id="zoom-fit">Fit</button>
+  </div>
+</div>
+
+<script>
+const DIAGRAM = /*__DIAGRAM_DATA__*/ null;
+
+const TABLE_WIDTH = 270;
+const COLUMN_GAP = 70;
+const ROW_GAP = 44;
+const GROUP_PADDING = 26;
+const GROUP_GAP = 96;
+
+const viewport = document.getElementById("viewport");
+const world = document.getElementById("world");
+const groupsLayer = document.getElementById("groups-layer");
+const edgesSvg = document.getElementById("edges-svg");
+const tablesLayer = document.getElementById("tables-layer");
+const zoomResetButton = document.getElementById("zoom-reset");
+
+const tables = DIAGRAM ? DIAGRAM.tables : [];
+const groups = DIAGRAM && DIAGRAM.groups ? DIAGRAM.groups : [];
+const edges = foreignKeyEdges(tables);
+
+// Positions and zoom live in memory only, so a reload always starts from the computed layout.
+const state = {
+  scale: 1,
+  tx: 0,
+  ty: 0,
+  zoomLevel: "near",
+  selected: null,
+  spaceHeld: false,
+  zHeld: false,
+  altHeld: false,
+  positions: new Map(),
+};
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+}
+
+function targetTable(foreignKey) {
+  return foreignKey.split(".")[0];
+}
+
+/** One edge per pair of tables. It is added or removed only when every foreign key between them is. */
+function foreignKeyEdges(allTables) {
+  const byPair = new Map();
+  for (const table of allTables) {
+    for (const column of table.columns) {
+      if (!column.fk) continue;
+      const to = targetTable(column.fk);
+      if (to === table.name) continue;
+      const diff = table.diff === "added" || table.diff === "removed" ? table.diff : column.diff;
+      const key = `${table.name}\u0000${to}`;
+      if (!byPair.has(key)) byPair.set(key, { from: table.name, to, diffs: [] });
+      byPair.get(key).diffs.push(diff === "added" || diff === "removed" ? diff : "same");
+    }
+  }
+  return [...byPair.values()].map((edge) => ({
+    from: edge.from,
+    to: edge.to,
+    diff: edge.diffs.every((diff) => diff === edge.diffs[0]) ? edge.diffs[0] : "same",
+  }));
+}
+
+function renderTables() {
+  const related = new Set();
+  if (state.selected) {
+    related.add(state.selected);
+    for (const edge of edges) {
+      if (edge.from === state.selected) related.add(edge.to);
+      if (edge.to === state.selected) related.add(edge.from);
+    }
+  }
+
+  tablesLayer.innerHTML = "";
+  for (const table of tables) {
+    const element = document.createElement("div");
+    element.className = "table";
+    if (table.diff) element.classList.add(`diff-${table.diff}`);
+    if (state.selected === table.name) element.classList.add("selected");
+    if (state.selected && !related.has(table.name)) element.classList.add("dimmed");
+    element.dataset.name = table.name;
+    const position = state.positions.get(table.name) || { x: 0, y: 0 };
+    element.style.left = `${position.x}px`;
+    element.style.top = `${position.y}px`;
+
+    const badges = (table.badges || []).map((badge) => `<span class="badge">${escapeHtml(badge)}</span>`);
+    if (table.diff) badges.push(`<span class="badge ${table.diff}">${table.diff}</span>`);
+
+    const columns = table.columns
+      .map((column) => {
+        const notable = column.pk || column.fk || column.diff;
+        const key = column.pk ? "PK" : column.fk ? "FK" : "";
+        const details = [];
+        if (column.fk) details.push(`→ ${escapeHtml(column.fk)}`);
+        if (column.default !== undefined) details.push(`DEFAULT ${escapeHtml(column.default)}`);
+        if (column.check) details.push(`CHECK(${escapeHtml(column.check)})`);
+        if (column.note) details.push(`<span class="note">${escapeHtml(column.note)}</span>`);
+        return `
+          <div class="column ${notable ? "" : "plain"} ${column.diff ? `diff-${column.diff}` : ""}">
+            <span class="column-key ${key.toLowerCase()}">${key}</span>
+            <span class="column-name">${escapeHtml(column.name)}</span>
+            <span class="column-type">${escapeHtml(column.type)}${column.nullable ? "?" : ""}</span>
+          </div>
+          ${details.length ? `<div class="column-detail">${details.join(" · ")}</div>` : ""}`;
+      })
+      .join("");
+
+    const indexes = (table.indexes || []).map(
+      (index) => `<div class="index"><span class="index-key">IDX</span><span>${escapeHtml(index)}</span></div>`,
+    );
+
+    element.innerHTML = `
+      <div class="table-head">
+        <span class="table-name">${escapeHtml(table.name)}</span>
+        <span class="spacer"></span>
+        ${badges.join("")}
+      </div>
+      ${table.note ? `<div class="table-note">${escapeHtml(table.note)}</div>` : ""}
+      <div class="table-body">${columns}</div>
+      ${indexes.length ? `<div class="table-foot">${indexes.join("")}</div>` : ""}`;
+
+    attachTableDrag(element, table);
+    tablesLayer.appendChild(element);
+  }
+}
+
+function measureTables() {
+  const boxes = new Map();
+  for (const element of tablesLayer.children) {
+    boxes.set(element.dataset.name, {
+      x: parseFloat(element.style.left),
+      y: parseFloat(element.style.top),
+      w: element.offsetWidth,
+      h: element.offsetHeight,
+    });
+  }
+  return boxes;
+}
+
+/**
+ * Places tables with their full height, so nothing overlaps at any zoom level. Each group is a
+ * small set of columns filled shortest-first; groups sit side by side and wrap into rows.
+ */
+function computeLayout() {
+  const heights = new Map([...measureTables()].map(([name, box]) => [name, box.h]));
+  const groupIds = groups.map((group) => group.id);
+  const sections = [...groupIds, undefined]
+    .map((id) => tables.filter((table) => (groupIds.includes(table.group) ? table.group : undefined) === id))
+    .filter((members) => members.length);
+
+  const placed = sections.map((members) => {
+    const columnCount = Math.min(3, Math.ceil(Math.sqrt(members.length)));
+    const columnHeights = new Array(columnCount).fill(0);
+    const spots = members.map((table) => {
+      const column = columnHeights.indexOf(Math.min(...columnHeights));
+      const spot = { name: table.name, x: column * (TABLE_WIDTH + COLUMN_GAP), y: columnHeights[column] };
+      columnHeights[column] += heights.get(table.name) + ROW_GAP;
+      return spot;
+    });
+    return {
+      spots,
+      width: columnCount * TABLE_WIDTH + (columnCount - 1) * COLUMN_GAP,
+      height: Math.max(...columnHeights) - ROW_GAP,
+    };
+  });
+
+  const area = placed.reduce((sum, section) => sum + (section.width + GROUP_GAP) * (section.height + GROUP_GAP), 0);
+  const rowWidth = Math.max(Math.sqrt(area) * 1.5, ...placed.map((section) => section.width));
+  let x = 0;
+  let y = 0;
+  let rowHeight = 0;
+  for (const section of placed) {
+    if (x > 0 && x + section.width > rowWidth) {
+      x = 0;
+      y += rowHeight + GROUP_GAP;
+      rowHeight = 0;
+    }
+    for (const spot of section.spots) state.positions.set(spot.name, { x: x + spot.x, y: y + spot.y });
+    x += section.width + GROUP_GAP;
+    rowHeight = Math.max(rowHeight, section.height);
+  }
+}
+
+function renderGroupsAndEdges() {
+  const boxes = measureTables();
+
+  groupsLayer.innerHTML = "";
+  for (const group of groups) {
+    const members = tables.filter((table) => table.group === group.id).map((table) => boxes.get(table.name));
+    if (!members.length) continue;
+    const left = Math.min(...members.map((box) => box.x)) - GROUP_PADDING;
+    const top = Math.min(...members.map((box) => box.y)) - GROUP_PADDING - 6;
+    const right = Math.max(...members.map((box) => box.x + box.w)) + GROUP_PADDING;
+    const bottom = Math.max(...members.map((box) => box.y + box.h)) + GROUP_PADDING;
+    const element = document.createElement("div");
+    element.className = "group";
+    element.style.left = `${left}px`;
+    element.style.top = `${top}px`;
+    element.style.width = `${right - left}px`;
+    element.style.height = `${bottom - top}px`;
+    element.innerHTML = `<div class="group-label">${escapeHtml(group.label || group.id)}</div>`;
+    groupsLayer.appendChild(element);
+  }
+
+  const arrow = (id, fill) =>
+    `<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="${fill}" /></marker>`;
+  let svg = `<defs>${arrow("arrow", "rgba(148,163,184,0.65)")}${arrow("arrow-added", "#34d399")}${arrow("arrow-removed", "#f87171")}${arrow("arrow-highlighted", "#5b9cf6")}</defs>`;
+
+  for (const edge of edges) {
+    const a = boxes.get(edge.from);
+    const b = boxes.get(edge.to);
+    if (!a || !b) continue;
+    const ax = a.x + a.w / 2;
+    const ay = a.y + a.h / 2;
+    const bx = b.x + b.w / 2;
+    const by = b.y + b.h / 2;
+    let x1, y1, x2, y2, c1x, c1y, c2x, c2y;
+    if (Math.abs(bx - ax) >= Math.abs(by - ay) * 0.7) {
+      const right = bx >= ax;
+      x1 = right ? a.x + a.w : a.x;
+      y1 = ay;
+      x2 = right ? b.x : b.x + b.w;
+      y2 = by;
+      const bend = Math.max(48, Math.abs(x2 - x1) * 0.45);
+      c1x = right ? x1 + bend : x1 - bend;
+      c1y = y1;
+      c2x = right ? x2 - bend : x2 + bend;
+      c2y = y2;
+    } else {
+      const down = by >= ay;
+      x1 = ax;
+      y1 = down ? a.y + a.h : a.y;
+      x2 = bx;
+      y2 = down ? b.y : b.y + b.h;
+      const bend = Math.max(42, Math.abs(y2 - y1) * 0.45);
+      c1x = x1;
+      c1y = down ? y1 + bend : y1 - bend;
+      c2x = x2;
+      c2y = down ? y2 - bend : y2 + bend;
+    }
+    const highlighted = state.selected && (edge.from === state.selected || edge.to === state.selected);
+    const classes = ["fk-path"];
+    if (edge.diff !== "same") classes.push(`diff-${edge.diff}`);
+    if (highlighted) classes.push("highlighted");
+    else if (state.selected) classes.push("dimmed");
+    const marker = highlighted ? "arrow-highlighted" : edge.diff === "same" ? "arrow" : `arrow-${edge.diff}`;
+    svg += `<path class="${classes.join(" ")}" d="M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}" marker-end="url(#${marker})" />`;
+  }
+  edgesSvg.innerHTML = svg;
+}
+
+/** The switch points are padded by 5% on each side so the view does not flicker at a boundary. */
+function zoomLevelFor(scale, current) {
+  if (scale < (current === "far" ? 0.525 : 0.475)) return "far";
+  if (scale > (current === "near" ? 1.0 : 1.1)) return "near";
+  return "middle";
+}
+
+function applyTransform() {
+  world.style.transform = `translate3d(${state.tx}px, ${state.ty}px, 0) scale(${state.scale})`;
+  state.zoomLevel = zoomLevelFor(state.scale, state.zoomLevel);
+  world.dataset.zoomLevel = state.zoomLevel;
+  zoomResetButton.textContent = `${Math.round(state.scale * 100)}%`;
+  renderGroupsAndEdges();
+}
+
+function fitToView() {
+  const boxes = [...measureTables().values()];
+  if (!boxes.length) return;
+  const margin = 64;
+  const left = Math.min(...boxes.map((box) => box.x)) - margin;
+  const top = Math.min(...boxes.map((box) => box.y)) - margin;
+  const width = Math.max(...boxes.map((box) => box.x + box.w)) + margin - left;
+  const height = Math.max(...boxes.map((box) => box.y + box.h)) + margin - top;
+  const view = viewport.getBoundingClientRect();
+  state.scale = Math.max(0.2, Math.min(1.15, Math.min(view.width / width, view.height / height)));
+  state.tx = (view.width - width * state.scale) / 2 - left * state.scale;
+  state.ty = (view.height - height * state.scale) / 2 - top * state.scale;
+  applyTransform();
+}
+
+function zoomAt(nextScale, screenX, screenY) {
+  const scale = Math.max(0.2, Math.min(2, nextScale));
+  const ratio = scale / state.scale;
+  state.tx = screenX - (screenX - state.tx) * ratio;
+  state.ty = screenY - (screenY - state.ty) * ratio;
+  state.scale = scale;
+  applyTransform();
+}
+
+function zoomAtCenter(nextScale) {
+  const view = viewport.getBoundingClientRect();
+  zoomAt(nextScale, view.width / 2, view.height / 2);
+}
+
+function attachTableDrag(element, table) {
+  element.addEventListener("pointerdown", (down) => {
+    if (down.button !== 0 || state.spaceHeld || state.zHeld) return;
+    down.stopPropagation();
+    viewport.focus({ preventScroll: true });
+    element.setPointerCapture(down.pointerId);
+    const origin = state.positions.get(table.name);
+    let moved = false;
+    element.classList.add("dragging");
+
+    const onMove = (move) => {
+      const dx = (move.clientX - down.clientX) / state.scale;
+      const dy = (move.clientY - down.clientY) / state.scale;
+      if (Math.hypot(dx, dy) > 3) moved = true;
+      state.positions.set(table.name, { x: origin.x + dx, y: origin.y + dy });
+      element.style.left = `${origin.x + dx}px`;
+      element.style.top = `${origin.y + dy}px`;
+      renderGroupsAndEdges();
+    };
+    const onUp = () => {
+      element.classList.remove("dragging");
+      element.removeEventListener("pointermove", onMove);
+      element.removeEventListener("pointerup", onUp);
+      if (moved) return;
+      state.selected = state.selected === table.name ? null : table.name;
+      renderTables();
+      renderGroupsAndEdges();
+    };
+    element.addEventListener("pointermove", onMove);
+    element.addEventListener("pointerup", onUp);
+  });
+}
+
+function updateCursor() {
+  viewport.classList.toggle("space-pan", state.spaceHeld);
+  viewport.classList.toggle("zoom-in", state.zHeld && !state.altHeld);
+  viewport.classList.toggle("zoom-out", state.zHeld && state.altHeld);
+}
+
+// Pan: drag empty canvas, Space + drag, or middle-button drag. Zoom: Z + click, Alt + Z + click to zoom out.
+viewport.addEventListener("pointerdown", (down) => {
+  if (down.target.closest(".zoom-bar")) return;
+  viewport.focus({ preventScroll: true });
+
+  if (state.zHeld) {
+    const view = viewport.getBoundingClientRect();
+    const factor = down.altKey || state.altHeld ? 1 / 1.35 : 1.35;
+    zoomAt(state.scale * factor, down.clientX - view.left, down.clientY - view.top);
+    return;
+  }
+
+  const middleButton = down.button === 1;
+  if (!middleButton && !state.spaceHeld && down.target.closest(".table")) return;
+
+  down.preventDefault();
+  viewport.setPointerCapture(down.pointerId);
+  viewport.classList.add("panning");
+  const startX = state.tx;
+  const startY = state.ty;
+  let moved = false;
+
+  const onMove = (move) => {
+    const dx = move.clientX - down.clientX;
+    const dy = move.clientY - down.clientY;
+    if (Math.hypot(dx, dy) > 3) moved = true;
+    state.tx = startX + dx;
+    state.ty = startY + dy;
+    applyTransform();
+  };
+  const onUp = () => {
+    viewport.classList.remove("panning");
+    viewport.removeEventListener("pointermove", onMove);
+    viewport.removeEventListener("pointerup", onUp);
+    if (moved || middleButton || !state.selected) return;
+    state.selected = null;
+    renderTables();
+    renderGroupsAndEdges();
+  };
+  viewport.addEventListener("pointermove", onMove);
+  viewport.addEventListener("pointerup", onUp);
+});
+
+// Scroll pans. Ctrl or Cmd + scroll, and a trackpad pinch, zoom toward the pointer.
+viewport.addEventListener(
+  "wheel",
+  (wheel) => {
+    wheel.preventDefault();
+    if (wheel.ctrlKey || wheel.metaKey) {
+      const view = viewport.getBoundingClientRect();
+      zoomAt(state.scale * Math.exp(-wheel.deltaY * 0.006), wheel.clientX - view.left, wheel.clientY - view.top);
+    } else {
+      state.tx -= wheel.deltaX;
+      state.ty -= wheel.deltaY;
+      applyTransform();
+    }
+  },
+  { passive: false },
+);
+
+// Key codes name physical keys, so the shortcuts work on every keyboard layout.
+window.addEventListener("keydown", (key) => {
+  if (key.code === "Space") {
+    key.preventDefault();
+    state.spaceHeld = true;
+  } else if (key.code === "KeyZ" && !key.metaKey && !key.ctrlKey) {
+    state.zHeld = true;
+    state.altHeld = key.altKey;
+  } else if (key.code === "AltLeft" || key.code === "AltRight") {
+    state.altHeld = true;
+  } else if (key.shiftKey && key.code === "Digit1") {
+    fitToView();
+  } else if (key.shiftKey && key.code === "Digit0") {
+    zoomAtCenter(1);
+  } else if (key.code === "Equal" || key.code === "NumpadAdd") {
+    zoomAtCenter(state.scale * 1.25);
+  } else if (key.code === "Minus" || key.code === "NumpadSubtract") {
+    zoomAtCenter(state.scale / 1.25);
+  }
+  updateCursor();
+});
+window.addEventListener("keyup", (key) => {
+  if (key.code === "Space") state.spaceHeld = false;
+  if (key.code === "KeyZ") state.zHeld = false;
+  if (key.code === "AltLeft" || key.code === "AltRight") state.altHeld = false;
+  updateCursor();
+});
+window.addEventListener("blur", () => {
+  state.spaceHeld = false;
+  state.zHeld = false;
+  state.altHeld = false;
+  updateCursor();
+});
+
+document.getElementById("zoom-fit").addEventListener("click", fitToView);
+document.getElementById("zoom-reset").addEventListener("click", () => zoomAtCenter(1));
+document.getElementById("zoom-in").addEventListener("click", () => zoomAtCenter(state.scale * 1.25));
+document.getElementById("zoom-out").addEventListener("click", () => zoomAtCenter(state.scale / 1.25));
+
+if (DIAGRAM && DIAGRAM.title) document.title = DIAGRAM.title;
+renderTables();
+computeLayout();
+renderTables();
+fitToView();
+</script>
+</body>
+</html>
