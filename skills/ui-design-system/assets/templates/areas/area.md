@@ -2,7 +2,7 @@
 
 > - **Job:** Product decisions for {what the area covers}.
 > - **Read when:** You change anything in {the area}.
-> - **Does not hold:** General component, token or copy rules ([system.md](../system.md)). Changing a decision here needs {owner}'s approval ([README.md](../README.md#the-decision-rule)).
+> - **Does not hold:** General component, token or copy rules ([system.md](../system.md)). Changing a decision here needs the owner's approval ([index.md](../index.md#the-decision-rule)).
 
 ## Primary persona and jobs
 
@@ -12,9 +12,8 @@
 
 ## Decisions
 
-Recorded {date}.
-
-- **{Decision in a few words.}** {What the area does.} *Why:* {the reason}.
+- **{Decision in a few words.}** {What the area does, including any number, limit or order
+  that matters.} *Why:* {the reason}. *{YYYY-MM-DD}*
 
 ## Left out
 

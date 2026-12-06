@@ -1,56 +1,67 @@
 # Adopting the structure in a project with existing guidance
 
-The existing guidance is replaced, not wrapped. At the end, `docs/design/` and the AGENTS.md
-routing section are the only UI guidance in the repository.
+Adoption is set-up with the existing guidance as input. The existing guidance is replaced, not
+wrapped: at the end, `docs/design/` and the AGENTS.md routing section are the only UI guidance
+in the repository, and every settled behaviour has a home.
 
-## 1. Inventory
+Follow the steps in SKILL.md with these additions.
+
+## Before step 1: inventory
 
 List every place UI guidance lives, with its size:
 
 - `AGENTS.md` and `CLAUDE.md` files at every level
-- repo skills such as `.agents/skills/*`, `.claude/skills/*` and similar folders
+- repo skills such as `.agents/skills/*` and `.claude/skills/*`
 - UX, design, style and visual docs, wherever they sit
-- comments and README files next to tokens or components
+- the README and other docs that link to them
 - references to house or personal UI skills that the repo tells agents to load
 
-## 2. Classify every statement
+Also read the token files, the shared components and the test fixtures. They show what the
+product already is and how to launch it in isolation.
+
+## Before step 2: sort every statement
 
 | Kind | Where it goes |
 | --- | --- |
-| Who the product or an area is for, and what it leaves out | `journeys.md` |
-| A decision about what one area shows or how it behaves | `areas/<area>.md`, with a one-line reason |
+| Who the product or an area is for, and what it leaves out | `journeys.md`. Confirm personas with the owner; old docs rarely have them |
+| Behaviour someone chose: a limit, a default, a refusal, an order of precedence, or anything an obvious implementation would get wrong | `areas/<area>.md`, with a one-line reason |
+| Behaviour a test already pins | The test. Delete the prose |
+| Other behaviour reference that is useful to people | Ask the owner: product documentation outside `docs/design/` that no UI task routes to, or delete |
+| Security, storage, lifecycle or platform contracts | The project's architecture or storage docs, or a test. Never deleted silently |
 | A principle that helps turn something down | `system.md` principles |
-| Identity, emphasis, depth, type and colour roles | `system.md`, decided again with the person (step 4) |
-| A token value or a component's dimensions | Stays in the token or component file. Delete the prose |
-| A rule a tool can measure | A check (see [mechanize.md](mechanize.md)). Delete the prose |
-| A restatement of what the code does | Delete |
-| History, migration notes, superseded options, progress | Delete |
-| How to run, test or verify the app | The project's development docs, referenced from `review.md` |
+| Identity, emphasis, depth, type and colour roles | `system.md`, decided again in step 3 |
+| A token role or shared component | `system.md` token and component tables. Values stay in code |
+| A rule a tool can measure | A check (step 7). The prose goes once the check runs green |
+| A restatement of what the code does, history, migration notes, progress | Delete |
 
-Statements about behaviour are usually most of an old `ux.md`. Group them by area, keep the
-ones the person confirms are still decisions, and cut the ones that only describe the current
-code. A list of every interaction detail is not a set of decisions.
+## Before step 5: the disposition list
 
-## 3. Draft the new files
+Give the owner a list before drafting the area files. For each old section, give how many
+statements are kept, moved, tooled and deleted, and quote every deleted or moved statement
+that states a number, a limit, a refusal or a precedence. The owner approves the deletions,
+not only the new files. Keep the list in the change description, not in the repository.
 
-Fill the templates. Carry over the confirmed decisions with their reasons. Where a reason is
-missing, ask the person or mark the decision for them to confirm before the change lands.
-
-## 4. Decide the identity again
+## Step 3 in adoption: decide the identity again
 
 Don't migrate the old visual design as the identity. If the project is here because it looks
 generic, its recorded visual choices are part of the cause. Run
-[identity.md](identity.md) with the person, and record any old choice they keep, such as
-following the system appearance, as a decision with its reason.
+[identity.md](identity.md) with the owner. Record any old choice they keep, such as following
+the system appearance, as a standing decision with its reason.
 
-## 5. Remove the old guidance
+The decided identity lands with the change that implements it in the token files, fonts and
+shared components. Plan the adoption as either one change that includes that work, or a docs
+change whose system.md describes the current tokens followed promptly by the identity change.
+Either way, the docs describe what is shipped. Screens catch up afterwards; review judges the
+screens a change touches.
 
-In the same change, delete the old docs and repo UI skills, remove UI rules from every
-AGENTS.md, and replace pointers to house UI skills with the routing section. Leave
-application behaviour untouched. The visual redesign the new identity calls for is its own
-change.
+## Step 8 in adoption: remove the old guidance
 
-## 6. Land it
+In the same change:
 
-The person reviews and approves the whole set. Their approval is the sign-off for every
-decision in it.
+- delete the old UI docs and repo UI skills
+- remove UI rules and pointers to old UI docs from every AGENTS.md, keeping their non-UI
+  engineering and ownership rules
+- update every inbound link found in the inventory, including the README
+- replace pointers to house UI skills with the routing section
+
+Leave application behaviour untouched.

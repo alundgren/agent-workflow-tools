@@ -1,30 +1,30 @@
 # {Product} design system
 
-> - **Job:** The identity, the principles that help you say no, the emphasis ladder, which tool checks each rule, and the shared words.
-> - **Read when:** You build or style a component, write UI copy, or need to know what enforces a rule.
-> - **Does not hold:** What a screen shows ([areas/](./areas/)), who it is for ([journeys.md](./journeys.md)), review steps ([review.md](./review.md)) or token values ({token files}).
+> - **Job:** The identity, the emphasis ladder, the principles, the tokens and components to use, standing decisions, which tool checks each rule, and the shared words.
+> - **Read when:** You build or style anything people see, write UI copy, or review a UI change.
+> - **Does not hold:** What a screen shows ([areas/](./areas/)), who it is for ([journeys.md](./journeys.md)), review steps ([review.md](./review.md)) or token values ([{token file}]({path})).
 
 ## Identity
 
-{Owner} decided this. A change keeps it and never trades it for a generic look.
+The owner decided this. A change keeps it and never trades it for a generic look.
 
-- **Look:** {One or two sentences naming a material or scene.} With the wordmark hidden, every
-  screen, including sign-in, loading and errors, still looks like {Product}.
-- **Type:** {Display face} for {where}. {UI face} for the interface. Monospace only for
-  {identifiers where characters must be told apart}.
+- **Look:** {One or two sentences naming a material, object or scene.} With the wordmark
+  hidden, every product-owned screen, including startup, empty, loading and error states,
+  still looks like {Product}.
+- **Type:** {Display or heading treatment} for {where}. {UI face} for the interface. Monospace
+  only for {identifiers where characters must be told apart}.
 - **Colour:** {Surfaces}. The accent `{token}` marks interaction only: buttons, links,
-  selection and focus. {Role colours, each with its one meaning.}
-- **Depth:** Raised can be pressed, inset holds a value, flat is information. {The one shadow
-  style.}
+  selection and focus. {Role colours, each with its one meaning and its non-colour signal.}
+- **Depth and surfaces:** {What tells a pressable thing from a value from static information,
+  and the one shadow or border style.}
+- **Shape, density, icons and motion:** {Corner character, layout density, icon set, and what
+  moves and how.}
+- **Appearances:** {How the look holds in each supported appearance.}
+- **Borrowed surfaces:** {Title bar, native menus and dialogs, embedded editors and authored
+  content that keep their own look, or delete this line.}
 - **Subject first:** {What content is brighter than the chrome, or delete this line.}
 - **Not us:** {Generic looks turned down by name.}
-
-## Principles
-
-Each principle exists to help turn something down. When work breaks one, fix the work,
-not the principle.
-
-1. **{Principle.}** {One sentence.} *Why:* {the reason}. Say no to {what it rules out}.
+- **Reference:** {The gallery, dev route or window state where the identity can be seen.}
 
 ## Emphasis ladder
 
@@ -32,20 +32,47 @@ Emphasis follows rank. A rung follows the size of the decision, not how often it
 
 | Rung | Holds | Treatment |
 | :--- | :--- | :--- |
-| 1. Primary action | The one next step in a view | {Strongest treatment. At most one per view} |
+| 1. Primary action | The one next step in the window or topmost overlay | {Strongest treatment. At most one; a reading view may have none} |
 | 2. Current location | Where the person is | {Second strongest, distinct from rung 1} |
 | 3. Secondary actions and navigation | Other moves | {Treatment} |
 | 4. Tool controls | Frequent small adjustments | {Treatment} |
 | 5. Tertiary text actions | Rare or reversible actions | {Treatment} |
 | 6. Static text | Labels, facts and statuses | No container |
 
+## Principles
+
+Each principle exists to help turn something down. When work breaks one, fix the work, not
+the principle.
+
+1. **{Principle.}** {One sentence.} *Why:* {the reason}. Say no to {what it rules out}.
+
+## Tokens and components
+
+Values live in [{token file}]({path}). Use these roles; don't copy values.
+
+| Role | Token |
+| :--- | :--- |
+| {Surface, text tier, accent, role colour, focus, spacing, radius, layer, motion} | `{token}` |
+
+| Need | Use | Not |
+| :--- | :--- | :--- |
+| The one main action | [{Primary component}]({path}) | A second primary |
+| A supporting command | [{Secondary component}]({path}) | Link styling for an action |
+| A problem someone must act on | [{Persistent message component}]({path}) | A toast |
+| A read-only fact or status | Flat text | A control that does nothing |
+
 ## Standing decisions
 
 Settled. Reviewers don't raise these as gaps.
 
-- **Supported sizes:** {Designed width, and the smallest width and zoom that must still work.}
+- **Platforms:** {Which OSes or browsers. What follows each platform: menu bar, shortcuts,
+  window controls, title bar, scrollbars, fonts.}
+- **Windows and sizes:** {Windows that exist, default and minimum size, supported zoom, what is
+  restored on relaunch. For a web app, the designed width and the smallest supported width.}
 - **Appearances:** {Light, dark, system, or one theme and why.}
 - **Casing:** {Sentence case or the chosen convention.}
+- **Left out on purpose:** {Things a reviewer might expect that the product deliberately
+  doesn't have, each with its reason.}
 
 ## Enforced rules
 
@@ -57,17 +84,17 @@ Tools check these. Reviewers read the output instead of checking by hand.
 
 ## Judgment rules
 
-No tool checks these well. Review judges them.
+No tool checks these well. Review judges them, so build to them.
 
-- **{Rule.}** {One or two sentences.}
-
-## Choosing controls
-
-| Need | Use | Not |
-| :--- | :--- | :--- |
-| The view's one main action | {Primary control} | A second primary |
-| A problem someone must act on | {Persistent message} | A toast |
-| A read-only fact or status | Flat text | A control that does nothing |
+- **Nothing is a dead end.** Empty, failed, blocked and signed-out states say why and offer the
+  one action that moves forward. A failed load never looks empty.
+- **No plumbing on screen.** No internal names, IDs, enum keys, raw data or stack traces,
+  including in text the product generates.
+- **Focus is always visible.** Every focusable element and every element focused by script
+  shows the focus treatment.
+- **What the screen says is true now.** Counts, statuses and offered actions come from current
+  state, and two places showing the same thing agree.
+- **{Project rule.}** {One or two sentences.}
 
 ## Words
 

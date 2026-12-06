@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ARIA modal</title>
+<style>
+body { font: 14px/1.4 sans-serif; margin: 16px; }
+button { min-height: 32px; }
+.scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 50%); }
+.panel { position: fixed; top: 60px; left: 60px; width: 300px; padding: 16px; background: #fff; }
+</style>
+</head>
+<body>
+<div id="app"><h1>Background heading</h1><p>Background text.</p><button>Background action</button></div>
+<div class="scrim"></div>
+<div class="panel" role="dialog" aria-modal="true" aria-labelledby="t"><h2 id="t">Confirm</h2><p>Move this tab to Trashcan?</p><button>Move to Trashcan</button></div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Native dialog</title>
+<style>
+body { font: 14px/1.4 sans-serif; margin: 16px; }
+button { min-height: 32px; }
+dialog { width: 320px; }
+</style>
+</head>
+<body>
+<h1>Background heading</h1>
+<p>Background text that the dialog sits over.</p>
+<button>Background action</button>
+<button>Another background action</button>
+<dialog id="d"><h2>Snooze</h2><p>Snooze this pull request until tomorrow.</p><button>Snooze</button> <button>Cancel</button></dialog>
+<script>document.getElementById("d").showModal()</script>
+</body>
+</html>
