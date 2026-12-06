@@ -54,7 +54,9 @@ ask.
    that the person confirms, with a one-line reason each, and what the area leaves out.
 6. **Write review.md** from the template, naming the project's real commands.
 7. **Mechanize.** Follow [references/mechanize.md](references/mechanize.md). Every rule a tool
-   can measure gets a check, and system.md names the check instead of restating the rule.
+   can measure gets a check, and system.md names the check instead of restating the rule. For a
+   web or Electron UI, start the rendered checks from
+   [assets/ui-inspect/ui-inspect.ts](assets/ui-inspect/ui-inspect.ts).
 8. **Route AGENTS.md.** Add the routing table and the decision rule from
    [assets/templates/agents-section.md](assets/templates/agents-section.md). Remove any other
    UI guidance from AGENTS.md and from repo skills.
