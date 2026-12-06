@@ -21,8 +21,8 @@
 
 ## Principles
 
-Each one exists to help turn something down. If a change breaks a principle, change the
-change.
+Each principle exists to help turn something down. When work breaks one, fix the work,
+not the principle.
 
 1. **{Principle.}** {One sentence.} *Why:* {the reason}. Say no to {what it rules out}.
 
