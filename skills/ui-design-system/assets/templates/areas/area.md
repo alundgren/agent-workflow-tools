@@ -13,7 +13,7 @@
 ## Decisions
 
 - **{Decision in a few words.}** {What the area does, including any number, limit or order
-  that matters.} *Why:* {the reason}. *{YYYY-MM-DD}*
+  that matters.} *Why:* {the reason}.
 
 ## Left out
 

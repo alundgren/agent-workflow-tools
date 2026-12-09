@@ -59,8 +59,8 @@ ask. One question at a time where an answer changes what you ask next.
 4. **Write system.md.** Fill every section of the template, including the Signals table,
    Contrast floors and Cost budget. Name real tokens and components. Seed Judgment rules with
    the template's defaults and add the project's own.
-5. **Write the area files.** Record each decision the owner confirms, with its date and a
-   one-line reason, and what the area leaves out.
+5. **Write the area files.** Record each decision the owner confirms, with a one-line reason,
+   and what the area leaves out.
 6. **Write review.md** from the template, with the project's real commands, sizes, appearances
    and isolated launch.
 7. **Mechanize.** Follow [references/mechanize.md](references/mechanize.md). Add the checks,
@@ -92,5 +92,5 @@ ask. One question at a time where an answer changes what you ask next.
   that belongs elsewhere or nowhere.
 - **Values live in code.** Colours, sizes and spacing live in the token files. Docs name the
   token and its role, and link to the file.
-- **Current state only.** No migration notes, superseded options or progress. A decision
-  carries its date and its reason, not its history.
+- **Current state only.** No dates, migration notes, superseded options, progress or
+  archaeological remarks. Git tracks when things changed; a decision carries only its reason.

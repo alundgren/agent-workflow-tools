@@ -18,7 +18,7 @@ land even in a docs-only adoption change):
 
 | Rule | Typical check |
 | --- | --- |
-| Docs name real things | A fast Node script that checks every link, anchor, token, CSS class and component path named in `docs/design/` exists, and no `{placeholder}` remains |
+| Docs name real things | A fast Node script that checks every link, anchor, token, CSS class and component path named in `docs/design/` exists, and no `{placeholder}` or `YYYY-MM-DD` date stamp remains |
 | Token pairs meet contrast | A pure-Node contrast check reading real hex values from the token file and asserting 4.5:1 (text) and 3:1 (large text/icons) on every declared surface pair |
 | Colours, shadows, radii and fonts come from tokens | A lint that rejects literals outside the token files |
 | Controls come from the shared component set | A lint that rejects bare native controls or hand-rolled widget roles outside the component folder |

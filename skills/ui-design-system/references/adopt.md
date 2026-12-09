@@ -47,9 +47,6 @@ moved, tooled and deleted, and quote every deleted or moved statement that state
 limit, a refusal or a precedence. The owner approves the deletions, not only the new files. Keep
 the list in the change description, not in the repository.
 
-For decisions carried over from existing docs, date them with the adoption date and note
-`(carried over)` (or keep the original decision date when the old doc recorded one).
-
 ## Step 3 in adoption: decide the identity again
 
 Don't migrate the old visual design as the identity. If the project is here because it looks
