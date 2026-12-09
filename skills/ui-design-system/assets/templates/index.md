@@ -35,8 +35,7 @@ When a check passes but a screenshot shows the failure it should catch, fix the 
 ## Changing the guidance
 
 - **New or changed decision:** add it to the right file with a one-line reason, in its own
-  change or with the owner's approval. Do not add dates, history or archaeological notes; git
-  tracks when decisions changed.
+  change or with the owner's approval.
 - **A judgment rule became measurable:** add the check, make it pass, delete the prose and name
   the check in system.md.
 - **New file:** only for a job no existing file has. Give it the Job, Read when and Does not

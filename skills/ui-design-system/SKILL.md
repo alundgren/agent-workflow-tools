@@ -92,5 +92,5 @@ ask. One question at a time where an answer changes what you ask next.
   that belongs elsewhere or nowhere.
 - **Values live in code.** Colours, sizes and spacing live in the token files. Docs name the
   token and its role, and link to the file.
-- **Current state only.** No dates, migration notes, superseded options, progress or
-  archaeological remarks. Git tracks when things changed; a decision carries only its reason.
+- **Current state only.** No migration notes, superseded options or progress. A decision
+  carries its reason, not its history.
