@@ -21,6 +21,11 @@ product already is and how to launch it in isolation.
 
 ## Before step 2: sort every statement
 
+For a large existing document (hundreds of lines), work section by section instead of sorting
+the whole file in one pass: map each section to one area, group routine restatements and
+test-covered defaults by category, and list individually only the statements that carry a
+decision, limit, refusal or precedence.
+
 | Kind | Where it goes |
 | --- | --- |
 | Who the product or an area is for, and what it leaves out | `journeys.md`. Confirm personas with the owner; old docs rarely have them |
@@ -36,10 +41,14 @@ product already is and how to launch it in isolation.
 
 ## Before step 5: the disposition list
 
-Give the owner a list before drafting the area files. For each old section, give how many
-statements are kept, moved, tooled and deleted, and quote every deleted or moved statement
-that states a number, a limit, a refusal or a precedence. The owner approves the deletions,
-not only the new files. Keep the list in the change description, not in the repository.
+Give the owner a list before drafting the area files (or put it in the PR/branch summary in
+Draft mode when the owner is away). For each old section, give how many statements are kept,
+moved, tooled and deleted, and quote every deleted or moved statement that states a number, a
+limit, a refusal or a precedence. The owner approves the deletions, not only the new files. Keep
+the list in the change description, not in the repository.
+
+For decisions carried over from existing docs, date them with the adoption date and note
+`(carried over)` (or keep the original decision date when the old doc recorded one).
 
 ## Step 3 in adoption: decide the identity again
 

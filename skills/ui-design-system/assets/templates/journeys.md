@@ -17,7 +17,7 @@ personas are the same person in different situations.
 | :--- | :--- | :--- | :--- |
 | **{Persona}** | {Domain knowledge they bring} | {What the product must not assume} | {The outcome they came for} |
 
-Everyone includes keyboard-only and zoomed users.
+{State accessibility, keyboard and zoom commitments here, or point to Standing decisions in system.md for anything deliberately left out.}
 
 ## Areas and what they leave out
 

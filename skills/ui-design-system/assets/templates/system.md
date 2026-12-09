@@ -17,14 +17,36 @@ The owner decided this. A change keeps it and never trades it for a generic look
   selection and focus. {Role colours, each with its one meaning and its non-colour signal.}
 - **Depth and surfaces:** {What tells a pressable thing from a value from static information,
   and the one shadow or border style.}
-- **Shape, density, icons and motion:** {Corner character, layout density, icon set, and what
-  moves and how.}
-- **Appearances:** {How the look holds in each supported appearance.}
+- **Corners, density and icons:** {Corner character, layout density and icon set with stroke.}
+- **Motion:** {What moves, curves by mass, pointer stability ("nothing moves under the pointer")
+  and reduced-motion behaviour.}
+- **Intensity and ornament:** {Tokenised texture/grain strength and which decorative marks are
+  allowed, where.}
+- **Appearances:** {How the look holds in each supported appearance, or one look with no theme
+  switch.}
 - **Borrowed surfaces:** {Title bar, native menus and dialogs, embedded editors and authored
   content that keep their own look, or delete this line.}
 - **Subject first:** {What content is brighter than the chrome, or delete this line.}
-- **Not us:** {Generic looks turned down by name.}
-- **Reference:** {The gallery, dev route or window state where the identity can be seen.}
+- **Not us:** {Generic looks and LLM UI habits turned down by name.}
+- **Reference:** {The gallery, storybook, dev route or window state where the identity can be seen.}
+
+## Signals
+
+Each meaning has one colour and one form, and each colour has one meaning. Every component
+shows a state only in the way this table gives, and uses a colour, form or position from it
+for nothing else.
+
+| Meaning | Colour | Icon | Form and place |
+| :--- | :--- | :--- | :--- |
+| Primary action | `{token}` | None | {One per window or topmost overlay} |
+| Selected / Current | `{token}` | None | {Selection treatment} |
+| Typing / Focus | `{token}` | None | {Focus treatment} |
+| Success | `{token}` | {Glyph} | {Always glyph + colour + words} |
+| Failure | `{token}` | {Glyph} | {Always glyph + colour + words} |
+| Warning | `{token}` | {Glyph} | {Always glyph + colour + words} |
+| In progress | `{token}` | {Glyph or bar} | {Determinate and indeterminate forms} |
+| Destructive action | `{token}` | {Icon} | {Entry point vs confirmed/interlocked form} |
+| Disabled | None | None | {How inactive reads while keeping contrast} |
 
 ## Emphasis ladder
 
@@ -60,6 +82,17 @@ Values live in [{token file}]({path}). Use these roles; don't copy values.
 | A supporting command | [{Secondary component}]({path}) | Link styling for an action |
 | A problem someone must act on | [{Persistent message component}]({path}) | A toast |
 | A read-only fact or status | Flat text | A control that does nothing |
+
+## Contrast
+
+Every text style in every state (including disabled text and placeholders) reaches 4.5:1
+against the surface actually behind it. Large text (24 px+, or 18.66 px+ bold) and icons reach
+3:1.
+
+## Cost
+
+{Rules that keep the look cheap to render: pre-baked texture tiles instead of runtime filters
+or `backdrop-filter`, `transform`/`opacity`-only animations, no idle loops.}
 
 ## Standing decisions
 

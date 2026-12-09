@@ -26,9 +26,13 @@ Templates are in [assets/templates](assets/templates). The rendered check is
 ## Pick the mode
 
 - **Set up:** the project has no UI guidance. Follow [The steps](#the-steps).
-- **Adopt:** the project has UI guidance in another shape, such as a long `ux.md`, a UI skill,
+- **Adopt:** the project has UI guidance in another form, such as a long `ux.md`, a UI skill,
   rules in `AGENTS.md` or a visual design doc. Read [references/adopt.md](references/adopt.md),
   then follow [The steps](#the-steps) with its additions.
+- **Draft:** the owner is away, or several agents are drafting competing identity directions in
+  parallel before anything ships. Follow [The steps](#the-steps), mark every unapproved choice
+  *Provisional*, and put draft tokens, a storybook, sample screens and screenshots in the
+  standard `design/` layout ([references/identity.md](references/identity.md#draft-mode-and-reference-layout)).
 - **Change the guidance:** follow the project's `docs/design/index.md`.
 
 Everyday UI work and review in a project that has adopted the structure don't need this skill.
@@ -49,9 +53,12 @@ ask. One question at a time where an answer changes what you ask next.
    each area one primary persona and list what the area leaves out. Write one anchor journey
    per primary persona, with the places people get stuck.
 3. **Decide the identity.** Follow [references/identity.md](references/identity.md). Don't fill
-   it in from defaults; this is the step that keeps the product from looking generic.
-4. **Write system.md.** Fill every section of the template. Name real tokens and components.
-   Seed Judgment rules with the template's defaults and add the project's own.
+   it in from defaults; this is the step that keeps the product from looking generic. Record
+   explicitly what the product leaves out (such as a second theme, narrow/mobile layouts, zoom
+   or ARIA) under Standing decisions rather than carrying unused template assumptions.
+4. **Write system.md.** Fill every section of the template, including the Signals table,
+   Contrast floors and Cost budget. Name real tokens and components. Seed Judgment rules with
+   the template's defaults and add the project's own.
 5. **Write the area files.** Record each decision the owner confirms, with its date and a
    one-line reason, and what the area leaves out.
 6. **Write review.md** from the template, with the project's real commands, sizes, appearances
@@ -68,14 +75,15 @@ ask. One question at a time where an answer changes what you ask next.
 ## Rules for the docs
 
 - **No silent decision edits.** A decision is anything in `journeys.md`, `areas/*.md`,
-  `review.md` or `system.md` except its Enforced rules table, the value of a token the identity
-  names, and a check's threshold. A change may not add or edit a decision in the same change as
-  the code it covers unless the owner explicitly approves it in that change. When code needs a
-  decision changed, leave the decision, flag the conflict with what the code needs and why, and
-  wait. Typos, broken links and wrong paths are not decisions.
-- **Describe what exists.** The identity, tokens and components in system.md describe the
-  shipped product. A decided direction that isn't built yet lands together with the tokens and
-  shared components that implement it.
+  `review.md` or `system.md` other than its Enforced rules table. The value of a token the
+  identity names and a check's threshold are decisions too. A change may not add or edit a
+  decision in the same change as the code it covers unless the owner explicitly approves it in
+  that change. When code needs a decision changed, leave the decision, flag the conflict with
+  what the code needs and why, and wait. Typos, broken links and wrong paths are not decisions.
+- **Describe what exists.** On shipped branches, the identity, tokens and components in
+  `system.md` describe the shipped product, and a decided direction lands together with the
+  tokens and shared components that implement it. Only in **Draft** mode may `system.md`
+  describe draft tokens and a storybook under `design/` before implementation.
 - **One job per file.** A file starts with its Job, Read when and Does not hold block. Content
   that fits another file's job moves there. A new file needs a job no existing file has.
 - **Measurable means tooled.** A rule whose check runs green is deleted from prose and named in

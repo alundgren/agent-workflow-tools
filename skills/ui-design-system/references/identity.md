@@ -16,16 +16,42 @@ one precise enough that later changes can't drift back to defaults.
 | **Look** | One or two sentences naming a material, object or scene, not adjectives. A specific reference implies most other choices; a vague one needs a long "Not us" list to hold | "Rag-paper ledger sheets on a pale ash-wood desk beside a deep spruce rail." "Dark, playful comic ink: hard offset shadows and a painted, cel-shaded 3D look." |
 | **Wordmark test** | With the logo hidden, every product-owned screen, including startup, empty, loading and error states, is still recognisably this product | Stated as a rule and checked in review |
 | **Type** | The display or heading treatment with character, the UI face, and monospace only where characters must be told apart. One family with a strong weight and size contrast is a valid choice | Bungee for display, Barlow for UI |
-| **Colour jobs** | Neutral surfaces, one accent whose only job is interaction, role colours each with one meaning and a non-colour signal | "The accent marks buttons, links, selection and focus, never static text or decoration" |
+| **Colour jobs** | Neutral surfaces, one accent whose only job is interaction, role colours each with one meaning and a non-colour signal. Check signal colours for separation across red-green and yellow-blue opponency axes (including protan/deutan vision) | "The accent marks buttons, links, selection and focus, never static text or decoration" |
 | **Depth and surfaces** | What tells a pressable thing from a value from static information, and the one shadow or border style | "Raised can be pressed, inset holds a value, flat is information. Shadows are hard offsets" |
-| **Shape, density, icons and motion** | Corner character, how tight the layout is, the icon set and stroke, and what moves and how | "Square corners, compact rows, one 1.5 px stroke icon set, motion only to show where something went" |
-| **Appearances** | How the look holds in each supported appearance. Dark mode is designed, not inverted | "Dark is lamp-lit paper, not grey #121212" |
+| **Corners, density and icons** | Corner character, how tight the layout is, and the icon set and stroke | "Cut-sheet corners of 2–4 px, comfortable desktop density, one 1.8 px stroke icon set" |
+| **Motion** | What moves, why it moves, its duration/curve tokens by mass, pointer stability ("nothing moves under the pointer"), and reduced-motion behaviour | "Press depresses 3 px and springs back; heavy dialogs drop with one short rebound; no fades or idle loops" |
+| **Appearances** | Each supported appearance, or explicitly one look with no theme switch and why | "Dark is lamp-lit paper, not grey #121212" or "One look: material identity, no theme switch" |
+| **Intensity and ornament** | Tokenised texture/grain strength and an explicit ration list for every decorative mark | "Texture strength lives in two tokens; corner bolts appear on dialogs only" |
 | **Borrowed surfaces** | Where the identity stops: title bar, native menus and dialogs, embedded editors and the person's own content. These keep platform or authored looks and are exempt from the wordmark test | "Artifact HTML and drawings keep their authored colours; only the chrome is ours" |
-| **Not us** | Generic looks the product turns down by name | "No glass, glows or backdrop blur. No card grids for lists. No gradient accent" |
+| **Not us** | Generic looks and LLM UI habits turned down by name | "No glass, glows or backdrop blur. No tracked uppercase eyebrow labels. No coloured edge stripes on cards. No gradient accent or fade-ins" |
 | **Subject first** | What content is brighter than the chrome, if any | "The character is the brightest thing on screen" |
-| **Reference** | Where a reviewer sees the identity applied: a component gallery, a dev route or a named window state | "`/design-gallery` in dev builds" |
+| **Reference** | Where a reviewer sees the identity applied: a component gallery, storybook, a dev route or a named window state | "`/design-gallery` in dev builds" |
 
 A desktop app bundles its fonts. The app icon is part of the identity.
+
+## One meaning per signal
+
+Every visual signal — colour, form, position and weight — must carry one meaning across the whole
+product. Don't reuse a colour for two unrelated states (such as green for both "switch is on"
+and "action succeeded", or yellow for primary action, in-progress, done and warning). Write a
+**Signals** table in `system.md` listing each meaning, its colour, its icon/glyph, and its form
+and place, and check every component against it in review.
+
+## Contrast, cost and intensity calibration
+
+- **Contrast:** check every text style (including disabled text and placeholders) against the
+  actual surface and texture behind it: 4.5:1 for normal text, 3:1 for large text and icons.
+- **Cost:** textured or tactile looks can trash frame rates if built with runtime SVG filters,
+  `backdrop-filter`, full-window blurs or layout-thrashing animations. Pre-bake textures as
+  static tiles, restrict looping or large-area motion to `transform` and `opacity`, and record
+  a Cost budget in `system.md`.
+- **Calibrate intensity at 1:1:** inspect textures, grain, stripes, borders and status lights at
+  real desktop size beside real content. First drafts routinely come out ~20% too strong; put
+  strength behind tokens and dial them back until the frame stays calmer than the subject.
+- **Reject LLM UI habits:** actively check drafts against common generic AI defaults — tracked
+  uppercase "eyebrow" labels above groups, coloured accent stripes down one edge of rounded
+  cards, unchosen cream-paper + editorial-serif ("tasteful AI") styling, rows of identical KPI
+  cards, badges on permanent facts, and fade-in-from-nothing animations.
 
 ## The emphasis ladder
 
@@ -67,6 +93,23 @@ Delete and Sign out are never the loudest thing in a region.
 
 Ask before adding fonts or assets, and record the license of any font or art the identity
 brings in.
+
+## Draft mode and reference layout
+
+When exploring directions while the owner is away, or running several agents in parallel, keep
+one predictable layout so directions can be compared directly:
+
+- `design/tokens.css` — draft token sheet
+- `design/storybook.html` — interactive gallery of every shared control in every state (default,
+  hover, active, focus, disabled, error, loading)
+- `design/samples/` — representative high-fidelity screen drafts using real copy and synthetic
+  data (including the shell, navigation/drawer and a complex work screen)
+- `design/screenshots/` — 1:1 captures of the storybook and each sample at every supported size
+- `design/reports/` — contrast, colour-separation, pointer-stability and performance notes
+
+Mark all unapproved decisions in `docs/design/` as *Provisional* until the owner chooses a
+direction. Once the chosen identity lands in the app, remove or archive draft-only files so
+`docs/design/system.md` describes only what is shipped.
 
 ## Familiar before novel
 

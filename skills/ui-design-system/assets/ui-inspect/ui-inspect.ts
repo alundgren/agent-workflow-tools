@@ -91,7 +91,7 @@ function scan(opts: ScanOptions): PageReport {
     return false
   }
   const ignored = (el: Element) => (opts.ignore ? el.closest(opts.ignore) !== null : false)
-  const modals = Array.from(document.querySelectorAll("dialog:modal, [aria-modal='true']")).filter(shown)
+  const modals = Array.from(document.querySelectorAll("dialog:modal, [aria-modal='true'], [role='dialog']")).filter(shown)
   const background = (el: Element) => {
     if (el.closest("[inert], [aria-hidden='true']")) return true
     if (modals.length === 0) return false
@@ -188,9 +188,18 @@ function scan(opts: ScanOptions): PageReport {
       observations.push({ kind: "glyph-icon", where: describe(control), detail: `uses "${text}" as an icon` })
     }
     if (text && control.getClientRects().length === 1) {
-      const range = document.createRange()
-      range.selectNodeContents(control)
-      const tops = new Set(Array.from(range.getClientRects()).filter((r) => r.width > 0).map((r) => Math.round(r.top)))
+      const tops = new Set<number>()
+      const textWalker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT)
+      for (let t = textWalker.nextNode(); t; t = textWalker.nextNode()) {
+        if (!t.textContent?.trim()) continue
+        const owner = t.parentElement
+        if (owner && visuallyHidden(owner)) continue
+        const range = document.createRange()
+        range.selectNodeContents(t)
+        for (const r of Array.from(range.getClientRects())) {
+          if (r.width > 0) tops.add(Math.round(r.top))
+        }
+      }
       if (tops.size > 1) observations.push({ kind: "wrapped-label", where: describe(control), detail: `label wraps onto ${tops.size} lines` })
     }
     if (control.scrollWidth > control.clientWidth + 1 && s.textOverflow === "ellipsis") {
@@ -326,7 +335,7 @@ export async function inspectPage(page: Page, options: InspectOptions, errors: s
       const path = options.screenshot!.replace(/\.png$/, `-${suffix}.png`)
       const handle = await page.addStyleTag({ content: css })
       await page.screenshot({ path })
-      await handle.evaluate((node) => node.remove())
+      await handle.evaluate((node) => (node as Element).remove())
       screenshots.push(path)
     }
     if (options.hide) await extra("identity", `${options.hide} { visibility: hidden !important; }`)
@@ -423,7 +432,7 @@ async function main(): Promise<number> {
   const zooms = values.zoom.split(",").map(Number)
   if (zooms.some((z) => !(z > 0))) throw new Error("Bad --zoom. Use factors such as 1,2.")
   const themes = values.themes.split(",").map((t) => t.trim())
-  if (themes.some((t) => t !== "light" && t !== "dark")) throw new Error("Bad --themes. Use light, dark or both.")
+  if (themes.some((t) => t !== "light" && t !== "dark" && t !== "none")) throw new Error("Bad --themes. Use light, dark, light,dark or none.")
   const states: Record<string, State> | undefined = values.states
     ? (await import(pathToFileURL(resolve(values.states)).href)).default
     : undefined
@@ -450,8 +459,8 @@ async function main(): Promise<number> {
       const errors = watchErrors(page)
       const targets = states ? Object.keys(states) : values.routes.split(",")
       for (const target of targets) {
-        for (const theme of themes as Array<"light" | "dark">) {
-          await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
+        for (const theme of themes as Array<"light" | "dark" | "none">) {
+          if (theme !== "none") await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
           for (const size of sizes) {
             await page.setViewportSize(size)
             await page.goto(new URL(states ? "" : target, baseUrl).href)
@@ -504,8 +513,8 @@ async function main(): Promise<number> {
       const targets = states ? Object.keys(states) : ["window"]
       for (const target of targets) {
         if (states) await states[target]({ page, app })
-        for (const theme of themes as Array<"light" | "dark">) {
-          await setElectronTheme(app, page, theme)
+        for (const theme of themes as Array<"light" | "dark" | "none">) {
+          if (theme !== "none") await setElectronTheme(app, page, theme)
           for (const size of sizes) {
             for (const zoom of zooms) {
               const measured = await setElectronWindow(app, page, size, zoom)

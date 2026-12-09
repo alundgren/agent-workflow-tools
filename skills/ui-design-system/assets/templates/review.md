@@ -29,23 +29,41 @@ that hurt the person. Compare the chrome inventory with the approved list in {ar
    running app or data}.
 2. Pick the anchor journey that covers the touched area, or write the 3–5 steps its primary
    persona would take.
-3. Walk it with keyboard and mouse at {sizes and zoom}, in {appearances}.
+3. Walk it with keyboard and mouse at {supported sizes, zoom and appearances — omit any left
+   out in Standing decisions}.
 4. Check the states the change can produce: loading, empty, failed, content and a long or
    unusual value.
 5. Open each dialog, menu, context menu and native dialog the change adds or changes. Focus
    moves in, Escape closes the top layer, and focus returns to the trigger. Read native menu
    labels and shortcuts from their source when a screenshot can't show them.
-6. Take screenshots of what you check, on the renderer people use. A step you couldn't run
+6. **Watch it move.** Operate each control the change touches: press and release, toggle, drop
+   or slide. Move the pointer on and off it and verify nothing else changes size or position.
+   Repeat with reduced motion requested.
+7. Take screenshots of what you check, on the renderer people use. A step you couldn't run
    goes under Not checked, never counted as a pass.
 
 ## 3. Judge
 
 **Identity and hierarchy**
 - With the wordmark hidden, does each touched screen still look like the
-  [Reference](./system.md#identity)? Name any part that has fallen back to a framework default.
+  [Reference](./system.md#identity)? Name any part that has fallen back to a framework default
+  or an LLM UI habit (tracked uppercase eyebrow labels, coloured edge stripes on cards,
+  generic card grids, unrequested fade-ins).
 - Blurred by 8–12 px, does it read in ladder order? In greyscale, do the primary action,
   current location and selection stay distinct?
 - Is there more than one rung 1 element, or a rare action drawn louder than everyday ones?
+- Does any texture, grain or decoration overpower the content at 1:1 scale?
+
+**Signals**
+- Check each new or changed component against the [Signals](./system.md#signals) table: does
+  every state use the table's colour, glyph, form and place, and does anything reuse a signal
+  colour or form for a second meaning? Blocker if not.
+
+**Motion and cost**
+- Does each moving part have a cause and mass, with nothing moving while idle?
+- Does anything change size or position on hover, focus or selection, or appear on hover
+  without a reserved place? Blocker.
+- Does the change stay within the [Cost](./system.md#cost) budget?
 
 **Subtraction**
 - What could be removed because the primary persona doesn't need it? Look hardest at what the

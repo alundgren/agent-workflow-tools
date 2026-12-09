@@ -13,15 +13,16 @@ judgment rule until they are fixed. Delete the prose in the change that makes th
 
 ## Source checks
 
-These read the code and run with the normal lint:
+These read the code and docs and run with the normal lint (no browser required, so they can
+land even in a docs-only adoption change):
 
 | Rule | Typical check |
 | --- | --- |
+| Docs name real things | A fast Node script that checks every link, anchor, token, CSS class and component path named in `docs/design/` exists, and no `{placeholder}` remains |
+| Token pairs meet contrast | A pure-Node contrast check reading real hex values from the token file and asserting 4.5:1 (text) and 3:1 (large text/icons) on every declared surface pair |
 | Colours, shadows, radii and fonts come from tokens | A lint that rejects literals outside the token files |
 | Controls come from the shared component set | A lint that rejects bare native controls or hand-rolled widget roles outside the component folder |
 | Stacking uses the layer scale | A lint or test that every `z-index` is a layer token |
-| Docs name real things | A test that every token and component path named in `docs/design/` exists |
-| Token pairs meet contrast | A test that computes contrast for declared text and surface pairs in each appearance |
 
 ## Rendered checks
 
@@ -65,7 +66,7 @@ vp exec node tooling/ui-inspect.ts --electron apps/desktop --window Scope --env 
 | `--env KEY=VALUE` | Extra environment for an isolated launch; `{profile}` expands to the temporary profile directory |
 | `--states <module>` | A module whose default export maps state names to `({ page, app, baseUrl }) => Promise<void>` steps that reach a screen. Replaces routes |
 | `--ready <selector>` | A landmark that must be visible before inspection |
-| `--sizes`, `--zoom`, `--themes` | Window sizes, Electron zoom factors, and `light`, `dark` or both. A window that can't reach a size is reported as incomplete |
+| `--sizes`, `--zoom`, `--themes` | Window sizes, Electron zoom factors, and `light`, `dark`, `light,dark` or `none` (for a single-appearance app). A window that can't reach a size is reported as incomplete |
 | `--chrome`, `--primary`, `--ignore` | Selectors for shared chrome, the primary action, and embedded content that isn't the product's, such as an editor or authored HTML |
 | `--screenshots`, `--blur`, `--hide` | Where to save screenshots, plus a blurred copy for the ladder test and a copy with the wordmark hidden |
 | `--channel`, `--disable-gpu`, `--json` | An installed browser, software rendering, and machine-readable output |
