@@ -1,0 +1,5 @@
+interface:
+  display_name: "UI design system"
+  short_description: "Set up or adopt short, layered UI guidance with a real identity"
+policy:
+  allow_implicit_invocation: true
