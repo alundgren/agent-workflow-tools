@@ -1,0 +1,5 @@
+interface:
+  display_name: "Skill creation"
+  short_description: "Create, refine, or review an agent skill (SKILL.md)"
+policy:
+  allow_implicit_invocation: true
