@@ -1,6 +1,6 @@
 ---
 name: plan-presentation
-description: Build a widescreen, high-contrast HTML presentation for an architecture review, implementation or migration plan, RFC, tradeoff review, or technical report/postmortem, using inline SVG diagrams, concise pseudocode, decision tables, risk maps, and gated execution slices. Use when presenting a technical plan, design, or report that benefits from diagrams, structured comparisons, and step-through or linear reading.
+description: Use when asked to create a report, presentation, slide deck, or walkthrough for a proposed architecture, system design, RFC, tradeoff review, implementation or migration plan, investigation, benchmark/eval, or incident postmortem. Not for brief chat replies or plain Markdown notes.
 ---
 
 # Plan & technical presentation
