@@ -1,0 +1,5 @@
+interface:
+  display_name: "Public outline"
+  short_description: "Generate a navigable public-API outline and call tree for a TypeScript repo or PR"
+policy:
+  allow_implicit_invocation: true
