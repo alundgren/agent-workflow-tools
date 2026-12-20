@@ -1,5 +1,5 @@
 interface:
   display_name: "Plan presentation"
-  short_description: "Build a widescreen HTML architecture or plan presentation"
+  short_description: "Build a widescreen HTML architecture, plan, or report presentation"
 policy:
   allow_implicit_invocation: true

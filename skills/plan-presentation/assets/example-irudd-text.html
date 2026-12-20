@@ -159,6 +159,12 @@
     color: var(--bg);
   }
 
+  .nav-btn:focus-visible,
+  .ctrl-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   /* Main stage */
   .stage {
     max-width: 1220px;
@@ -373,7 +379,7 @@
   svg text { font-family: var(--font-sans); }
   svg text.mono { font-family: var(--font-mono); }
 
-  /* Prior art rows */
+  /* Prior art & comparison rows */
   .card-top {
     display: flex;
     justify-content: space-between;
@@ -413,7 +419,7 @@
     border-radius: 3px;
   }
 
-  /* Slices */
+  /* Vertical slices / action rows */
   .slice {
     background: var(--surface);
     border: 1.5px solid var(--border);
@@ -448,6 +454,45 @@
     border-radius: 3px;
     color: var(--ink);
   }
+
+  /* Print */
+  @media print {
+    :root, [data-theme="iron"] {
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-2: #F4F1EA;
+      --ink: #141517;
+      --border: #C4BEB0;
+      --border-strong: #141517;
+      --accent: #1B4FD8;
+      --accent-bg: #E8EEFC;
+      --teal: #0F6B5E;
+      --teal-bg: #E4F3F0;
+      --amber: #9A4A07;
+      --amber-bg: #FCEFE0;
+      --red: #B42318;
+      --red-bg: #FDECEB;
+    }
+    html, body {
+      background: #FFFFFF;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .topbar { display: none; }
+    .stage { max-width: none; padding: 0; }
+    .slide {
+      display: block !important;
+      break-after: page;
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: none !important;
+    }
+    .slide:last-child { break-after: auto; }
+    .panel, .panel-strong, .slice, .risk-item, .table-wrap, svg.diag {
+      break-inside: avoid;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -455,7 +500,7 @@
 <header class="topbar">
   <div class="brand">
     <span>irudd-text</span>
-    <span class="slide-count" id="counter">01 / 08</span>
+    <span class="slide-count" id="counter" aria-live="polite">01 / 08</span>
   </div>
   <nav class="nav-tabs" role="tablist" aria-label="Presentation slides">
     <button class="nav-btn" role="tab" data-slide="0" aria-selected="true">1 Topology</button>
@@ -468,618 +513,608 @@
     <button class="nav-btn" role="tab" data-slide="7" aria-selected="false">8 Plan</button>
   </nav>
   <div class="controls">
-    <button class="ctrl-btn" id="prevBtn" type="button" disabled>&larr;</button>
-    <button class="ctrl-btn" id="nextBtn" type="button">&rarr;</button>
+    <button class="ctrl-btn" id="prevBtn" type="button" disabled aria-label="Previous slide">&larr;</button>
+    <button class="ctrl-btn" id="nextBtn" type="button" aria-label="Next slide">&rarr;</button>
     <button class="ctrl-btn" id="allBtn" type="button" aria-pressed="false">Scroll All</button>
-    <button class="ctrl-btn" id="themeBtn" type="button">Iron</button>
+    <button class="ctrl-btn" id="themeBtn" type="button" aria-pressed="false">Iron</button>
   </div>
 </header>
 
 <main class="stage">
+  <section class="slide active" data-tab="Topology" data-index="0" role="tabpanel">
+  <div class="slide-header">
+    <h1><span class="slide-num">01</span>Dual-Execution Headless Core + First-Class MCP Authority</h1>
+    <span class="stack-tag">Node 26.15 &middot; TS 7.1.2 &middot; Effect 4.2.1 &middot; ui-sdk &middot; Electron 45.8</span>
+  </div>
 
-  <!-- SLIDE 1: SYSTEM TOPOLOGY -->
-  <section class="slide active" data-index="0">
-    <div class="slide-header">
-      <h1><span class="slide-num">01</span>Dual-Execution Headless Core + First-Class MCP Authority</h1>
-      <span class="stack-tag">Node 26.15 &middot; TS 7.1.2 &middot; Effect 4.2.1 &middot; ui-sdk &middot; Electron 45.8</span>
+  <div class="panel-strong">
+    <svg class="diag" viewBox="0 0 1080 426" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-tier system topology">
+      <defs>
+        <marker id="m-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="m-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--teal)" />
+        </marker>
+      </defs>
+
+      <!-- Tier 1: Renderer -->
+      <rect x="4" y="4" width="1072" height="114" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="20" y="30" class="mono" font-size="14" font-weight="700" fill="var(--accent)">RENDERER &mdash; Electron 45 + React 19 + @ui-sdk/react</text>
+
+      <rect x="20" y="44" width="328" height="60" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+      <text x="36" y="70" font-size="16" font-weight="700" fill="var(--ink)">Pooled DOM Editor View</text>
+      <text x="36" y="92" class="mono" font-size="13.5" fill="var(--ink)">&lt;textarea&gt; IME sink &middot; ~60 pooled rows</text>
+
+      <rect x="372" y="44" width="336" height="60" rx="3" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2" />
+      <text x="388" y="70" font-size="16" font-weight="700" fill="var(--ink)">Optimistic Core Replica</text>
+      <text x="388" y="92" class="mono" font-size="13.5" font-weight="700" fill="var(--accent)">same packages/core-* &middot; 0 ms typing</text>
+
+      <rect x="732" y="44" width="328" height="60" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+      <text x="748" y="70" font-size="16" font-weight="700" fill="var(--ink)">Shell &amp; Live Previews</text>
+      <text x="748" y="92" class="mono" font-size="13.5" fill="var(--ink)">Tree &middot; Tabs &middot; Splits &middot; MD + HTML</text>
+
+      <!-- Tier 2: Authority -->
+      <rect x="4" y="158" width="1072" height="114" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="20" y="184" class="mono" font-size="14" font-weight="700" fill="var(--teal)">HEADLESS AUTHORITY &mdash; Node 26.15 + Effect 4.2.1 + node:sqlite</text>
+
+      <rect x="20" y="198" width="328" height="60" rx="3" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2" />
+      <text x="36" y="224" font-size="16" font-weight="700" fill="var(--ink)">Buffer &amp; OT Sync Engine</text>
+      <text x="36" y="246" class="mono" font-size="13.5" font-weight="700" fill="var(--teal)">PieceTree + ChangeSet.map() rebase</text>
+
+      <rect x="372" y="198" width="336" height="60" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+      <text x="388" y="224" font-size="16" font-weight="700" fill="var(--ink)">Unified Command &amp; Focus Bus</text>
+      <text x="388" y="246" class="mono" font-size="13.5" fill="var(--ink)">1 command surface: Keys &middot; UI &middot; MCP</text>
+
+      <rect x="732" y="198" width="328" height="60" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+      <text x="748" y="224" font-size="16" font-weight="700" fill="var(--ink)">Workspace, SQLite &amp; TS 7.1 Nav</text>
+      <text x="748" y="246" class="mono" font-size="13" fill="var(--ink)">FS watch &middot; WAL &middot; TS 7.1 snapshots</text>
+
+      <!-- Tier 3: Agents -->
+      <rect x="4" y="312" width="1072" height="110" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="20" y="338" class="mono" font-size="14" font-weight="700" fill="var(--amber)">AGENTS &mdash; First-Class Co-Editors From Day 1</text>
+
+      <rect x="20" y="352" width="510" height="56" rx="3" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2" />
+      <text x="36" y="377" font-size="16" font-weight="700" fill="var(--ink)">effect/ai/McpServer (Streamable HTTP)</text>
+      <text x="36" y="397" class="mono" font-size="13.5" fill="var(--ink)">open &middot; read &middot; edit &middot; select &middot; search &middot; nav &middot; run_command</text>
+
+      <rect x="550" y="352" width="510" height="56" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+      <text x="566" y="377" font-size="16" font-weight="700" fill="var(--ink)">Same Eyes as the Human</text>
+      <text x="566" y="397" class="mono" font-size="13" fill="var(--ink)">viewport lines &middot; cursors &middot; folds &middot; capturePage PNG</text>
+
+      <!-- Connectors -->
+      <line x1="540" y1="118" x2="540" y2="156" stroke="var(--accent)" stroke-width="2.5" marker-start="url(#m-accent)" marker-end="url(#m-accent)" />
+      <text x="556" y="143" class="mono" font-size="14" font-weight="700" fill="var(--accent)">IPC deltas &amp; commands</text>
+
+      <line x1="540" y1="272" x2="540" y2="310" stroke="var(--teal)" stroke-width="2.5" marker-start="url(#m-teal)" marker-end="url(#m-teal)" />
+      <text x="556" y="297" class="mono" font-size="14" font-weight="700" fill="var(--teal)">MCP tools &amp; live revision stream</text>
+    </svg>
+  </div>
+
+  <div class="grid-3 mt-20">
+    <div class="panel">
+      <div class="metric-val">1.8 &mu;s / 23.5 &mu;s</div>
+      <p>Measured piece-tree edit and 60-line viewport tokenize on a 200k-line (22 MB) file.</p>
     </div>
-
-    <div class="panel-strong">
-      <svg class="diag" viewBox="0 0 1080 426" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-tier system topology">
-        <defs>
-          <marker id="m-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)" />
-          </marker>
-          <marker id="m-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--teal)" />
-          </marker>
-        </defs>
-
-        <!-- Tier 1: Renderer -->
-        <rect x="4" y="4" width="1072" height="114" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
-        <text x="20" y="30" class="mono" font-size="14" font-weight="700" fill="var(--accent)">RENDERER &mdash; Electron 45 + React 19 + @ui-sdk/react</text>
-
-        <rect x="20" y="44" width="328" height="60" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
-        <text x="36" y="70" font-size="16" font-weight="700" fill="var(--ink)">Pooled DOM Editor View</text>
-        <text x="36" y="92" class="mono" font-size="13.5" fill="var(--ink)">&lt;textarea&gt; IME sink &middot; ~60 pooled rows</text>
-
-        <rect x="372" y="44" width="336" height="60" rx="3" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2" />
-        <text x="388" y="70" font-size="16" font-weight="700" fill="var(--ink)">Optimistic Core Replica</text>
-        <text x="388" y="92" class="mono" font-size="13.5" font-weight="700" fill="var(--accent)">same packages/core-* &middot; 0 ms typing</text>
-
-        <rect x="732" y="44" width="328" height="60" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
-        <text x="748" y="70" font-size="16" font-weight="700" fill="var(--ink)">Shell &amp; Live Previews</text>
-        <text x="748" y="92" class="mono" font-size="13.5" fill="var(--ink)">Tree &middot; Tabs &middot; Splits &middot; MD + HTML</text>
-
-        <!-- Tier 2: Authority -->
-        <rect x="4" y="158" width="1072" height="114" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
-        <text x="20" y="184" class="mono" font-size="14" font-weight="700" fill="var(--teal)">HEADLESS AUTHORITY &mdash; Node 26.15 + Effect 4.2.1 + node:sqlite</text>
-
-        <rect x="20" y="198" width="328" height="60" rx="3" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2" />
-        <text x="36" y="224" font-size="16" font-weight="700" fill="var(--ink)">Buffer &amp; OT Sync Engine</text>
-        <text x="36" y="246" class="mono" font-size="13.5" font-weight="700" fill="var(--teal)">PieceTree + ChangeSet.map() rebase</text>
-
-        <rect x="372" y="198" width="336" height="60" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
-        <text x="388" y="224" font-size="16" font-weight="700" fill="var(--ink)">Unified Command &amp; Focus Bus</text>
-        <text x="388" y="246" class="mono" font-size="13.5" fill="var(--ink)">1 command surface: Keys &middot; UI &middot; MCP</text>
-
-        <rect x="732" y="198" width="328" height="60" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
-        <text x="748" y="224" font-size="16" font-weight="700" fill="var(--ink)">Workspace, SQLite &amp; TS 7.1 Nav</text>
-        <text x="748" y="246" class="mono" font-size="13" fill="var(--ink)">FS watch &middot; WAL &middot; TS 7.1 snapshots</text>
-
-        <!-- Tier 3: Agents -->
-        <rect x="4" y="312" width="1072" height="110" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
-        <text x="20" y="338" class="mono" font-size="14" font-weight="700" fill="var(--amber)">AGENTS &mdash; First-Class Co-Editors From Day 1</text>
-
-        <rect x="20" y="352" width="510" height="56" rx="3" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2" />
-        <text x="36" y="377" font-size="16" font-weight="700" fill="var(--ink)">effect/ai/McpServer (Streamable HTTP)</text>
-        <text x="36" y="397" class="mono" font-size="13.5" fill="var(--ink)">open &middot; read &middot; edit &middot; select &middot; search &middot; nav &middot; run_command</text>
-
-        <rect x="550" y="352" width="510" height="56" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
-        <text x="566" y="377" font-size="16" font-weight="700" fill="var(--ink)">Same Eyes as the Human</text>
-        <text x="566" y="397" class="mono" font-size="13" fill="var(--ink)">viewport lines &middot; cursors &middot; folds &middot; capturePage PNG</text>
-
-        <!-- Connectors -->
-        <line x1="540" y1="118" x2="540" y2="156" stroke="var(--accent)" stroke-width="2.5" marker-start="url(#m-accent)" marker-end="url(#m-accent)" />
-        <text x="556" y="143" class="mono" font-size="14" font-weight="700" fill="var(--accent)">IPC deltas &amp; commands</text>
-
-        <line x1="540" y1="272" x2="540" y2="310" stroke="var(--teal)" stroke-width="2.5" marker-start="url(#m-teal)" marker-end="url(#m-teal)" />
-        <text x="556" y="297" class="mono" font-size="14" font-weight="700" fill="var(--teal)">MCP tools &amp; live revision stream</text>
-      </svg>
+    <div class="panel">
+      <div class="metric-val">Zero Black Boxes</div>
+      <p>Every buffer, selection, decoration, and viewport is plain serializable data.</p>
     </div>
+    <div class="panel">
+      <div class="metric-val">Headless Authority</div>
+      <p>MCP, SQLite recovery, and tests run identically with or without an Electron window.</p>
+    </div>
+  </div>
+</section>
 
-    <div class="grid-3 mt-20">
-      <div class="panel">
-        <div class="metric-val">1.8 &mu;s / 23.5 &mu;s</div>
-        <p>Measured piece-tree edit and 60-line viewport tokenize on a 200k-line (22 MB) file.</p>
+  <section class="slide" data-tab="Core" data-index="1" role="tabpanel">
+  <div class="slide-header">
+    <h1><span class="slide-num">02</span>The Frozen Core Contract &amp; Permanent Fuzz Oracle</h1>
+    <span class="stack-tag">packages/core-text &middot; 0 runtime dependencies</span>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="code-bar">
+        <span>packages/core-text/src/types.ts</span>
+        <span class="tag tag-info">Frozen Day 1</span>
       </div>
-      <div class="panel">
-        <div class="metric-val">Zero Black Boxes</div>
-        <p>Every buffer, selection, decoration, and viewport is plain serializable data.</p>
-      </div>
-      <div class="panel">
-        <div class="metric-val">Headless Authority</div>
-        <p>MCP, SQLite recovery, and tests run identically with or without an Electron window.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- SLIDE 2: CORE CONTRACT -->
-  <section class="slide" data-index="1">
-    <div class="slide-header">
-      <h1><span class="slide-num">02</span>The Frozen Core Contract &amp; Permanent Fuzz Oracle</h1>
-      <span class="stack-tag">packages/core-text &middot; 0 runtime dependencies</span>
-    </div>
-
-    <div class="grid-2">
-      <div>
-        <div class="code-bar">
-          <span>packages/core-text/src/types.ts</span>
-          <span class="tag tag-info">Frozen Day 1</span>
-        </div>
-        <pre><span class="kw">export interface</span> <span class="ty">Text</span> {
-  <span class="kw">readonly</span> length: <span class="ty">number</span>;
-  <span class="kw">readonly</span> lines: <span class="ty">number</span>;
-  <span class="fn">slice</span>(from: <span class="ty">number</span>, to: <span class="ty">number</span>): <span class="ty">string</span>;
-  <span class="fn">line</span>(n: <span class="ty">number</span>): {
-    from: <span class="ty">number</span>;
-    to: <span class="ty">number</span>;
-    text: <span class="ty">string</span>;
-  };
-  <span class="fn">lineAt</span>(pos: <span class="ty">number</span>): <span class="ty">number</span>;
-  <span class="fn">apply</span>(changes: <span class="ty">ChangeSet</span>): <span class="ty">Text</span>;
+      <pre><span class="kw">export interface</span> <span class="ty">Text</span> {
+<span class="kw">readonly</span> length: <span class="ty">number</span>;
+<span class="kw">readonly</span> lines: <span class="ty">number</span>;
+<span class="fn">slice</span>(from: <span class="ty">number</span>, to: <span class="ty">number</span>): <span class="ty">string</span>;
+<span class="fn">line</span>(n: <span class="ty">number</span>): {
+  from: <span class="ty">number</span>;
+  to: <span class="ty">number</span>;
+  text: <span class="ty">string</span>;
+};
+<span class="fn">lineAt</span>(pos: <span class="ty">number</span>): <span class="ty">number</span>;
+<span class="fn">apply</span>(changes: <span class="ty">ChangeSet</span>): <span class="ty">Text</span>;
 }
 
 <span class="kw">export interface</span> <span class="ty">ChangeSet</span> {
-  <span class="kw">readonly</span> baseLen: <span class="ty">number</span>;
-  <span class="kw">readonly</span> newLen: <span class="ty">number</span>;
-  <span class="fn">compose</span>(next: <span class="ty">ChangeSet</span>): <span class="ty">ChangeSet</span>;
-  <span class="fn">invert</span>(doc: <span class="ty">Text</span>): <span class="ty">ChangeSet</span>;
-  <span class="fn">map</span>(other: <span class="ty">ChangeSet</span>, bias: -1 | 1): <span class="ty">ChangeSet</span>;
-  <span class="fn">mapPos</span>(pos: <span class="ty">number</span>, assoc: -1 | 1): <span class="ty">number</span>;
+<span class="kw">readonly</span> baseLen: <span class="ty">number</span>;
+<span class="kw">readonly</span> newLen: <span class="ty">number</span>;
+<span class="fn">compose</span>(next: <span class="ty">ChangeSet</span>): <span class="ty">ChangeSet</span>;
+<span class="fn">invert</span>(doc: <span class="ty">Text</span>): <span class="ty">ChangeSet</span>;
+<span class="fn">map</span>(other: <span class="ty">ChangeSet</span>, bias: -1 | 1): <span class="ty">ChangeSet</span>;
+<span class="fn">mapPos</span>(pos: <span class="ty">number</span>, assoc: -1 | 1): <span class="ty">number</span>;
 }</pre>
-      </div>
-
-      <div class="stack-16">
-        <div class="panel-strong">
-          <h2>Why Freeze This Contract First</h2>
-          <p>Ship a 30-line <code>StringText</code> implementation on Day 1. Every downstream package (<code>core-state</code>, <code>core-sync</code>, <code>core-tokens</code>, <code>core-display</code>, <code>editor-view</code>, <code>mcp</code>) builds and tests immediately without waiting for the balanced piece tree.</p>
-        </div>
-
-        <div class="panel">
-          <h2>The Stub Becomes the Permanent Fuzz Oracle</h2>
-          <p>When we build the balanced piece tree in Slice 1, we throw 100,000 randomized insert/delete/multi-cursor/undo sequences at both <code>PieceTree</code> and <code>StringText</code> and assert byte-for-byte, line-for-line equality after every step.</p>
-        </div>
-
-        <div class="panel">
-          <h2>Runs Identically in Node and Renderer</h2>
-          <p>Zero DOM APIs, zero Node APIs, zero Effect dependency inside Layer 0. Both the Node authority and the Renderer optimistic replica import the exact same package.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SLIDE 3: CONCURRENCY & SYNC -->
-  <section class="slide" data-index="2">
-    <div class="slide-header">
-      <h1><span class="slide-num">03</span>Human + Agent Concurrency via OT Rebasing</h1>
-      <span class="stack-tag">packages/core-sync &middot; Deterministic, not CRDT</span>
-    </div>
-
-    <div class="grid-2">
-      <div>
-        <div class="code-bar">
-          <span>Authority (Node) &mdash; linearize all writers</span>
-          <span class="tag tag-ok">Canonical rev</span>
-        </div>
-        <pre><span class="kw">function</span> <span class="fn">commit</span>(buf: <span class="ty">AuthBuffer</span>, req: <span class="ty">EditRequest</span>) {
-  <span class="kw">let</span> cs = req.changes;
-  <span class="kw">for</span> (<span class="kw">const</span> past <span class="kw">of</span> buf.<span class="fn">commitsSince</span>(req.baseRev)) {
-    cs = cs.<span class="fn">map</span>(past.changes, <span class="st">1</span>);
-  }
-  buf.doc = buf.doc.<span class="fn">apply</span>(cs);
-  buf.rev++;
-  <span class="fn">broadcast</span>({
-    rev: buf.rev,
-    changes: cs,
-    originId: req.id,
-  });
-}</pre>
-      </div>
-
-      <div>
-        <div class="code-bar">
-          <span>Replica (Renderer) &mdash; 0 ms typing echo</span>
-          <span class="tag tag-info">Optimistic</span>
-        </div>
-        <pre><span class="kw">function</span> <span class="fn">onCommit</span>(rep: <span class="ty">Replica</span>, ev: <span class="ty">Commit</span>) {
-  <span class="kw">if</span> (ev.originId === rep.pending?.id) {
-    rep.pending = <span class="kw">null</span>;
-    <span class="kw">return</span>;
-  }
-  <span class="kw">const</span> mapped = ev.changes.<span class="fn">map</span>(rep.unacked, -1);
-  rep.doc = rep.doc.<span class="fn">apply</span>(mapped);
-  rep.selection = rep.selection.<span class="fn">map</span>(mapped);
-  rep.unacked = rep.unacked.<span class="fn">map</span>(ev.changes, <span class="st">1</span>);
-}</pre>
-      </div>
-    </div>
-
-    <div class="panel-strong mt-24">
-      <svg class="diag" viewBox="0 0 1080 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Concurrent human and agent edit sequence">
-        <defs>
-          <marker id="s-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)" />
-          </marker>
-          <marker id="s-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--amber)" />
-          </marker>
-          <marker id="s-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--teal)" />
-          </marker>
-        </defs>
-
-        <text x="10" y="42" class="mono" font-size="15" font-weight="700" fill="var(--accent)">Renderer</text>
-        <line x1="128" y1="36" x2="1064" y2="36" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
-
-        <text x="10" y="116" class="mono" font-size="15" font-weight="700" fill="var(--teal)">Authority</text>
-        <line x1="128" y1="110" x2="1064" y2="110" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
-
-        <text x="10" y="190" class="mono" font-size="15" font-weight="700" fill="var(--amber)">MCP Agent</text>
-        <line x1="128" y1="184" x2="1064" y2="184" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
-
-        <rect x="142" y="14" width="212" height="44" rx="4" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2" />
-        <text x="248" y="42" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">local type (base r41)</text>
-
-        <rect x="184" y="162" width="228" height="44" rx="4" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2" />
-        <text x="298" y="190" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">edit_buffer (base r41)</text>
-
-        <line x1="412" y1="166" x2="454" y2="134" stroke="var(--amber)" stroke-width="2.2" marker-end="url(#s-amber)" />
-        <rect x="458" y="88" width="160" height="44" rx="4" fill="var(--surface)" stroke="var(--teal)" stroke-width="2" />
-        <text x="538" y="116" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">commit r42</text>
-
-        <line x1="354" y1="44" x2="646" y2="88" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#s-blue)" />
-        <rect x="642" y="88" width="224" height="44" rx="4" fill="var(--surface)" stroke="var(--teal)" stroke-width="2" />
-        <text x="754" y="116" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="var(--ink)">map(r42) &rarr; commit r43</text>
-
-        <line x1="862" y1="92" x2="904" y2="58" stroke="var(--teal)" stroke-width="2.2" marker-end="url(#s-teal)" />
-        <line x1="862" y1="128" x2="904" y2="162" stroke="var(--teal)" stroke-width="2.2" marker-end="url(#s-teal)" />
-
-        <rect x="908" y="14" width="154" height="44" rx="4" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2" />
-        <text x="985" y="42" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">synced r43</text>
-
-        <rect x="908" y="162" width="154" height="44" rx="4" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2" />
-        <text x="985" y="190" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">synced r43</text>
-      </svg>
-    </div>
-  </section>
-
-  <!-- SLIDE 4: OPTIONS CONSIDERED -->
-  <section class="slide" data-index="3">
-    <div class="slide-header">
-      <h1><span class="slide-num">04</span>Alternatives Evaluated &amp; Why We Chose This One</h1>
-      <span class="stack-tag">Benchmarked live on Windows 11 + Apple Silicon M5</span>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Architecture Option</th>
-            <th>State &amp; Agent Parity</th>
-            <th>Shell &amp; Toolchain Reality</th>
-            <th>Decision</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="chosen">
-            <td><strong>Node 26 + Effect 4.2 + Custom Core + ui-sdk + Electron 45</strong></td>
-            <td>100% owned serializable state; same core in Node &amp; UI; TS 7.1 native snapshots for code navigation.</td>
-            <td>~100 MB PrivWS; identical Blink on Win &amp; Mac; full shortcuts; real offscreen <code>capturePage</code>; matches <code>irudd-scope</code>.</td>
-            <td><span class="tag tag-ok">CHOSEN</span></td>
-          </tr>
-          <tr>
-            <td><strong>CodeMirror 6 + Effect + Electrobun</strong></td>
-            <td>Opaque CM6 DOM/facet island fights MCP control and future Code Map projections.</td>
-            <td>Still 87 MB PrivWS on Windows (62 MB WebView2 floor) + Bun/hutch Windows friction &amp; WKWebView Edit menu bug.</td>
-            <td><span class="tag tag-bad">REJECTED</span></td>
-          </tr>
-          <tr>
-            <td><strong>Tauri (Rust) / Wails (Go) + System WebView</strong></td>
-            <td>Splits core across Rust/Go and TS UI with extra serialization glue.</td>
-            <td>~65&ndash;80 MB PrivWS (same 62 MB WebView2 floor); Rust build/disk bloat; WebView2 vs WKWebView drift.</td>
-            <td><span class="tag tag-bad">REJECTED</span></td>
-          </tr>
-          <tr>
-            <td><strong>Native GPU UI (Zig/C SDL3 or Go Gio)</strong></td>
-            <td>Full ownership, lowest latency (~15&ndash;30 MB single process).</td>
-            <td>Drops <code>ui-sdk</code>/CSS/DOM; requires building widgets, text shaping, and an HTML rendering engine from scratch.</td>
-            <td><span class="tag tag-warn">DEFERRED</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="grid-3 mt-24">
-      <div class="panel">
-        <h2>1. Own Every Byte of State</h2>
-        <p>Dropping CodeMirror isn't for RAM &mdash; it eliminates the opaque widget wall between core, agents, and future Code Maps.</p>
-      </div>
-      <div class="panel">
-        <h2>2. One Proven Toolchain</h2>
-        <p><code>vp</code> + pnpm + Node 26 (<code>node:sqlite</code>) + TS 7.1 removes dual-runtime friction and unlocks built-in TS language snapshots.</p>
-      </div>
-      <div class="panel">
-        <h2>3. Buy Cross-OS Parity</h2>
-        <p>Because WebView2 already costs ~62 MB on Windows, Electron's ~30 MB delta buys Win+Mac Blink parity, shortcuts, and offscreen screenshots.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- SLIDE 5: PRIOR ART -->
-  <section class="slide" data-index="4">
-    <div class="slide-header">
-      <h1><span class="slide-num">05</span>What Similar Editors Do &mdash; Borrow vs. Drop</h1>
-      <span class="stack-tag">Standing on proven data structures, cutting the bloat</span>
-    </div>
-
-    <div class="grid-2">
-      <div class="panel">
-        <div class="card-top">
-          <h2>VS Code / Monaco</h2>
-          <span class="tag tag-info">Electron &middot; PieceTree</span>
-        </div>
-        <div class="delta-row"><span class="tag tag-ok">BORROW</span><span>Piece tree buffer + 60-line pooled DOM viewport + hidden <code>&lt;textarea&gt;</code> input sink.</span></div>
-        <div class="delta-row"><span class="tag tag-bad">DROP</span><span>Extension host sandboxing, trusted workspaces, Copilot chrome, heavy service DI.</span></div>
-      </div>
-
-      <div class="panel">
-        <div class="card-top">
-          <h2>CodeMirror 6</h2>
-          <span class="tag tag-info">TS &middot; ChangeSet</span>
-        </div>
-        <div class="delta-row"><span class="tag tag-ok">BORROW</span><span>Immutable <code>ChangeSet</code> algebra (<code>compose</code>, <code>invert</code>, <code>map</code>) and pure state transactions.</span></div>
-        <div class="delta-row"><span class="tag tag-bad">DROP</span><span>Monolithic facet/plugin graph and contenteditable DOM ownership.</span></div>
-      </div>
-
-      <div class="panel">
-        <div class="card-top">
-          <h2>Zed</h2>
-          <span class="tag tag-info">Rust &middot; GPUI &middot; CRDT</span>
-        </div>
-        <div class="delta-row"><span class="tag tag-ok">BORROW</span><span>Multiplayer buffer authority where local typing never blocks on background I/O.</span></div>
-        <div class="delta-row"><span class="tag tag-bad">DROP</span><span>Rust build/disk footprint and lack of native HTML/CSS rendering for previews.</span></div>
-      </div>
-
-      <div class="panel">
-        <div class="card-top">
-          <h2>Xi Editor / Lapce</h2>
-          <span class="tag tag-info">Split Core + Thin UI</span>
-        </div>
-        <div class="delta-row"><span class="tag tag-ok">BORROW</span><span>Headless core authority decoupled from the window lifecycle.</span></div>
-        <div class="delta-row"><span class="tag tag-bad">AVOID</span><span>Async IPC roundtrip per keystroke (Xi's latency trap) &mdash; solved by running our core twice.</span></div>
-      </div>
-    </div>
-
-    <div class="panel-strong mt-20">
-      <div class="card-top">
-        <h2>Our Architectural Edge: Agents Live Inside the Live Revision Stream</h2>
-        <span class="tag tag-ok">Day 1 MCP</span>
-      </div>
-      <p>VS Code and Zed treat agents as file patchers or sidebar chat clients. <code>irudd-text</code> exposes the live buffer authority, unified command bus, viewport telemetry, and Electron <code>capturePage</code> over <code>effect/ai/McpServer</code> from Day 1.</p>
-    </div>
-  </section>
-
-  <!-- SLIDE 6: RISKS -->
-  <section class="slide" data-index="5">
-    <div class="slide-header">
-      <h1><span class="slide-num">06</span>Riskiest &amp; Most Uncertain Parts</h1>
-      <span class="stack-tag">Prove R1 &amp; R4 before building workspace chrome</span>
-    </div>
-
-    <div class="risk-layout">
-      <div class="panel-strong">
-        <svg class="diag" viewBox="0 0 540 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Risk impact versus uncertainty quadrant">
-          <rect x="64" y="16" width="226" height="176" fill="var(--surface-2)" />
-          <rect x="290" y="16" width="236" height="176" fill="var(--red-bg)" />
-          <rect x="64" y="192" width="226" height="176" fill="var(--surface)" />
-          <rect x="290" y="192" width="236" height="176" fill="var(--amber-bg)" />
-
-          <line x1="64" y1="368" x2="526" y2="368" stroke="var(--border-strong)" stroke-width="2" />
-          <line x1="64" y1="16" x2="64" y2="368" stroke="var(--border-strong)" stroke-width="2" />
-          <line x1="290" y1="16" x2="290" y2="368" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
-          <line x1="64" y1="192" x2="526" y2="192" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
-
-          <text x="295" y="402" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">UNCERTAINTY &rarr;</text>
-          <text x="24" y="192" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)" transform="rotate(-90 24 192)">IMPACT &rarr;</text>
-          <text x="304" y="40" class="mono" font-size="14" font-weight="700" fill="var(--red)">SPIKE FIRST</text>
-
-          <circle cx="456" cy="76" r="22" fill="var(--red)" />
-          <text x="456" y="82" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R1</text>
-          <text x="456" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">IME / Dead Keys</text>
-
-          <circle cx="352" cy="128" r="21" fill="var(--red)" />
-          <text x="352" y="134" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R2</text>
-          <text x="352" y="169" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Soft Wrap</text>
-
-          <circle cx="206" cy="84" r="21" fill="var(--amber)" />
-          <text x="206" y="90" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R4</text>
-          <text x="206" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Edit Races</text>
-
-          <circle cx="394" cy="264" r="20" fill="var(--accent)" />
-          <text x="394" y="270" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R3</text>
-          <text x="394" y="304" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Embedded Lexers</text>
-
-          <circle cx="196" cy="274" r="20" fill="var(--teal)" />
-          <text x="196" y="280" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R5</text>
-          <text x="196" y="314" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">TS 7.1 / ui-sdk Beta</text>
-
-          <circle cx="122" cy="130" r="19" fill="var(--ink)" />
-          <text x="122" y="136" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--bg)">R6</text>
-          <text x="122" y="169" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">HTML Sandbox</text>
-        </svg>
-      </div>
-
-      <div class="stack-12">
-        <div class="risk-item">
-          <span class="risk-code tag-bad">R1</span>
-          <div><strong>IME, Dead Keys &amp; AltGr</strong> &mdash; Prove hidden <code>&lt;textarea&gt;</code> composition, Nordic keys, clipboard, and undo on Windows + macOS in Slice 0 first.</div>
-        </div>
-        <div class="risk-item">
-          <span class="risk-code tag-bad">R2</span>
-          <div><strong>Soft Wrap Coordinates</strong> &mdash; Essential for Markdown prose. Isolate inside a pure monospace wrap-run cache in <code>core-display</code>.</div>
-        </div>
-        <div class="risk-item">
-          <span class="risk-code tag-warn">R4</span>
-          <div><strong>Human + Agent Edit Races &amp; Undo</strong> &mdash; Tag agent undo groups separately and fuzz 100k concurrent ops against the 30-line string oracle.</div>
-        </div>
-        <div class="risk-item">
-          <span class="risk-code tag-info">R3</span>
-          <div><strong>Embedded Grammars (TSX, MD, HTML)</strong> &mdash; Fast stack-state line lexers first (&lt;25 &mu;s/viewport); Tree-sitter WASM only if structural folding demands it.</div>
-        </div>
-        <div class="risk-item">
-          <span class="risk-code tag-ok">R5</span>
-          <div><strong><code>tsc@7.1.2</code> vs <code>tsrs@rc.5</code> &amp; <code>ui-sdk</code></strong> &mdash; Pin workspace catalog; verify pointer-capture cleanup on <code>0.1.0-beta.26</code>.</div>
-        </div>
-        <div class="risk-item">
-          <span class="risk-code" style="background:var(--surface-2);border:1.5px solid var(--border-strong)">R6</span>
-          <div><strong>HTML Preview Safety</strong> &mdash; Sandboxed iframe default with an explicit trusted toggle for interactive local HTML.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SLIDE 7: MODULE DAG -->
-  <section class="slide" data-index="6">
-    <div class="slide-header">
-      <h1><span class="slide-num">07</span>Module Boundaries &amp; Strict Downward DAG</h1>
-      <span class="stack-tag">pnpm workspace &middot; zero circular dependencies</span>
-    </div>
-
-    <div class="panel-strong">
-      <svg class="diag" viewBox="0 0 1080 436" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-layer package dependency DAG">
-        <defs>
-          <marker id="d-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--ink)" />
-          </marker>
-          <marker id="d-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)" />
-          </marker>
-        </defs>
-
-        <!-- Layer 0 -->
-        <rect x="4" y="4" width="1072" height="114" rx="4" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.5" />
-        <text x="20" y="32" class="mono" font-size="14" font-weight="700" fill="var(--accent)">LAYER 0 &mdash; Zero-Dependency Pure TypeScript (Node + Browser)</text>
-
-        <rect x="20" y="48" width="192" height="54" rx="3" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2" />
-        <text x="116" y="81" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">core-text</text>
-
-        <rect x="232" y="48" width="192" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
-        <text x="328" y="81" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">core-state</text>
-
-        <rect x="444" y="48" width="192" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
-        <text x="540" y="81" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">core-sync</text>
-
-        <rect x="656" y="48" width="192" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
-        <text x="752" y="81" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">core-tokens</text>
-
-        <rect x="868" y="48" width="192" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
-        <text x="964" y="81" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">core-display</text>
-
-        <!-- Layer 1 -->
-        <rect x="4" y="160" width="1072" height="114" rx="4" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.5" />
-        <text x="1060" y="188" text-anchor="end" class="mono" font-size="14" font-weight="700" fill="var(--teal)">LAYER 1 &mdash; Node 26 + Effect 4.2 + node:sqlite + TS 7.1</text>
-
-        <rect x="20" y="204" width="244" height="54" rx="3" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2" />
-        <text x="142" y="237" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">authority</text>
-
-        <rect x="288" y="204" width="248" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
-        <text x="412" y="237" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">workspace + nav</text>
-
-        <rect x="560" y="204" width="224" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
-        <text x="672" y="237" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">storage (SQLite)</text>
-
-        <rect x="808" y="204" width="252" height="54" rx="3" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2" />
-        <text x="934" y="237" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">mcp (McpServer)</text>
-
-        <!-- Layer 2 -->
-        <rect x="4" y="316" width="1072" height="116" rx="4" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.5" />
-        <text x="1060" y="344" text-anchor="end" class="mono" font-size="14" font-weight="700" fill="var(--amber)">LAYER 2 &mdash; Renderer UI &amp; Electron 45 Host</text>
-
-        <rect x="20" y="362" width="328" height="54" rx="3" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2" />
-        <text x="184" y="395" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">packages/editor-view</text>
-
-        <rect x="376" y="362" width="328" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
-        <text x="540" y="395" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">packages/ui (@ui-sdk)</text>
-
-        <rect x="732" y="362" width="328" height="54" rx="3" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2" />
-        <text x="896" y="395" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">apps/desktop (Electron)</text>
-
-        <!-- Orthogonal connectors routed exclusively in clear inter-layer channels (y=138, y=294) -->
-        <path d="M 116 102 V 200" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
-        <path d="M 328 102 V 138 H 164 V 200" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
-        <path d="M 540 102 V 138 H 212 V 200" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
-
-        <!-- Direct Layer 0 -> editor-view (replica + lexing + wrap) -->
-        <path d="M 752 102 V 138 H 1044 V 294 H 256 V 358" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#d-blue)" />
-        <path d="M 964 102 V 138" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" />
-
-        <!-- Layer 1 horizontal collaboration -->
-        <path d="M 264 231 H 284" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
-        <path d="M 536 231 H 556" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
-        <path d="M 808 231 H 788" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
-
-        <!-- Layer 1 -> Layer 2 -->
-        <path d="M 142 258 V 358" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
-        <path d="M 412 258 V 294 H 540 V 358" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
-        <path d="M 934 258 V 358" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
-        <path d="M 704 389 H 728" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
-      </svg>
-    </div>
-
-    <div class="grid-2 mt-20">
-      <div class="panel">
-        <h2>Strict Ownership Rule</h2>
-        <p>Layer 0 never imports Node, Effect, or DOM. Layer 1 never imports React or Electron. UI components never mutate disk directly &mdash; every mutation flows through <code>authority</code>.</p>
-      </div>
-      <div class="panel">
-        <h2>One Validation Command</h2>
-        <p>Every change runs <code>vp run ready</code> locally before push: build, format check, lint, typecheck, fuzz tests, <code>@ui-sdk</code> UI tests, and Electron E2E.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- SLIDE 8: EXECUTION PLAN -->
-  <section class="slide" data-index="7">
-    <div class="slide-header">
-      <h1><span class="slide-num">08</span>5 Vertical Slices &mdash; Hard Exit Gate per Slice</h1>
-      <span class="stack-tag">alundgren/irudd-text &middot; MIT</span>
     </div>
 
     <div class="stack-16">
-      <div class="slice" data-c="1">
-        <div>
-          <span class="tag tag-bad">De-risks R1</span>
-          <h2 style="margin-top:8px">Slice 0 &mdash; Scaffold &amp; Input Spike</h2>
-        </div>
-        <ul>
-          <li>Scaffold <code>vp</code> 1.11 + TS 7.1.2 + Effect 4.2.1 + <code>@ui-sdk/react</code> + Electron 45.8 + <code>AGENTS.md</code>.</li>
-          <li>Freeze <code>core-text</code> and <code>ChangeSet</code> with the 30-line string stub.</li>
-          <li>Build standalone <code>editor-view</code> page to test IME, dead keys, AltGr, and 60-line render budget.</li>
-        </ul>
-        <div class="gate-box">GATE: Native typing on Win &amp; Mac &middot; &lt;2 ms/frame</div>
+      <div class="panel-strong">
+        <h2>Why Freeze This Contract First</h2>
+        <p>Ship a 30-line <code>StringText</code> implementation on Day 1. Every downstream package (<code>core-state</code>, <code>core-sync</code>, <code>core-tokens</code>, <code>core-display</code>, <code>editor-view</code>, <code>mcp</code>) builds and tests immediately without waiting for the balanced piece tree.</p>
       </div>
 
-      <div class="slice" data-c="2">
-        <div>
-          <span class="tag tag-warn">De-risks R4</span>
-          <h2 style="margin-top:8px">Slice 1 &mdash; Core, SQLite &amp; MCP</h2>
-        </div>
-        <ul>
-          <li>Implement balanced piece tree; fuzz 100k random edit sequences against the string stub.</li>
-          <li>Wire <code>core-sync</code> OT rebase, SQLite WAL recovery, and <code>effect/ai/McpServer</code> tools.</li>
-        </ul>
-        <div class="gate-box">GATE: Concurrent human + MCP stress = 0 drift</div>
+      <div class="panel">
+        <h2>The Stub Becomes the Permanent Fuzz Oracle</h2>
+        <p>When we build the balanced piece tree in Slice 1, we throw 100,000 randomized insert/delete/multi-cursor/undo sequences at both <code>PieceTree</code> and <code>StringText</code> and assert byte-for-byte, line-for-line equality after every step.</p>
       </div>
 
-      <div class="slice" data-c="3">
-        <div>
-          <span class="tag tag-info">De-risks R2 &amp; R3</span>
-          <h2 style="margin-top:8px">Slice 2 &mdash; Daily-Driver Shell</h2>
-        </div>
-        <ul>
-          <li>File tree, tabs, splits, and command palette with <code>@ui-sdk/react</code> + shadcn.</li>
-          <li>FS watcher, gitignore search, soft wrap, and stateful lexers (TS, JS, JSON, MD, HTML, CSS).</li>
-        </ul>
-        <div class="gate-box">GATE: Self-host editing irudd-text itself</div>
-      </div>
-
-      <div class="slice" data-c="4">
-        <div>
-          <span class="tag tag-info">De-risks R6</span>
-          <h2 style="margin-top:8px">Slice 3 &mdash; MD/HTML &amp; Vision</h2>
-        </div>
-        <ul>
-          <li>Split live Markdown preview scroll-synced via AST byte offsets.</li>
-          <li>Live HTML pane (sandboxed default + trusted toggle) and MCP <code>capturePage</code> + viewport state.</li>
-        </ul>
-        <div class="gate-box">GATE: Replaces VS Code for docs &amp; HTML</div>
-      </div>
-
-      <div class="slice" data-c="5">
-        <div>
-          <span class="tag tag-ok">TS 7.1 Payoff</span>
-          <h2 style="margin-top:8px">Slice 4 &mdash; Code Navigation</h2>
-        </div>
-        <ul>
-          <li>Wire TS 7.1 <code>typescript/sync</code> incremental snapshots directly to live authority buffers.</li>
-          <li>Expose go-to-definition, references, symbols, and diagnostics to both UI and MCP.</li>
-        </ul>
-        <div class="gate-box">GATE: Live TS navigation with zero tsserver</div>
+      <div class="panel">
+        <h2>Runs Identically in Node and Renderer</h2>
+        <p>Zero DOM APIs, zero Node APIs, zero Effect dependency inside Layer 0. Both the Node authority and the Renderer optimistic replica import the exact same package.</p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
+  <section class="slide" data-tab="Sync" data-index="2" role="tabpanel">
+  <div class="slide-header">
+    <h1><span class="slide-num">03</span>Human + Agent Concurrency via OT Rebasing</h1>
+    <span class="stack-tag">packages/core-sync &middot; Deterministic, not CRDT</span>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="code-bar">
+        <span>Authority (Node) &mdash; linearize all writers</span>
+        <span class="tag tag-ok">Canonical rev</span>
+      </div>
+      <pre><span class="kw">function</span> <span class="fn">commit</span>(buf: <span class="ty">AuthBuffer</span>, req: <span class="ty">EditRequest</span>) {
+<span class="kw">let</span> cs = req.changes;
+<span class="kw">for</span> (<span class="kw">const</span> past <span class="kw">of</span> buf.<span class="fn">commitsSince</span>(req.baseRev)) {
+  cs = cs.<span class="fn">map</span>(past.changes, <span class="st">1</span>);
+}
+buf.doc = buf.doc.<span class="fn">apply</span>(cs);
+buf.rev++;
+<span class="fn">broadcast</span>({
+  rev: buf.rev,
+  changes: cs,
+  originId: req.id,
+});
+}</pre>
+    </div>
+
+    <div>
+      <div class="code-bar">
+        <span>Replica (Renderer) &mdash; 0 ms typing echo</span>
+        <span class="tag tag-info">Optimistic</span>
+      </div>
+      <pre><span class="kw">function</span> <span class="fn">onCommit</span>(rep: <span class="ty">Replica</span>, ev: <span class="ty">Commit</span>) {
+<span class="kw">if</span> (ev.originId === rep.pending?.id) {
+  rep.pending = <span class="kw">null</span>;
+  <span class="kw">return</span>;
+}
+<span class="kw">const</span> mapped = ev.changes.<span class="fn">map</span>(rep.unacked, -1);
+rep.doc = rep.doc.<span class="fn">apply</span>(mapped);
+rep.selection = rep.selection.<span class="fn">map</span>(mapped);
+rep.unacked = rep.unacked.<span class="fn">map</span>(ev.changes, <span class="st">1</span>);
+}</pre>
+    </div>
+  </div>
+
+  <div class="panel-strong mt-24">
+    <svg class="diag" viewBox="0 0 1080 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Concurrent human and agent edit sequence">
+      <defs>
+        <marker id="s-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="s-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--amber)" />
+        </marker>
+        <marker id="s-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--teal)" />
+        </marker>
+      </defs>
+
+      <text x="10" y="42" class="mono" font-size="15" font-weight="700" fill="var(--accent)">Renderer</text>
+      <line x1="128" y1="36" x2="1064" y2="36" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
+
+      <text x="10" y="116" class="mono" font-size="15" font-weight="700" fill="var(--teal)">Authority</text>
+      <line x1="128" y1="110" x2="1064" y2="110" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
+
+      <text x="10" y="190" class="mono" font-size="15" font-weight="700" fill="var(--amber)">MCP Agent</text>
+      <line x1="128" y1="184" x2="1064" y2="184" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
+
+      <rect x="142" y="14" width="212" height="44" rx="4" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2" />
+      <text x="248" y="42" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">local type (base r41)</text>
+
+      <rect x="184" y="162" width="228" height="44" rx="4" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2" />
+      <text x="298" y="190" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">edit_buffer (base r41)</text>
+
+      <line x1="412" y1="166" x2="454" y2="134" stroke="var(--amber)" stroke-width="2.2" marker-end="url(#s-amber)" />
+      <rect x="458" y="88" width="160" height="44" rx="4" fill="var(--surface)" stroke="var(--teal)" stroke-width="2" />
+      <text x="538" y="116" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">commit r42</text>
+
+      <line x1="354" y1="44" x2="646" y2="88" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#s-blue)" />
+      <rect x="642" y="88" width="224" height="44" rx="4" fill="var(--surface)" stroke="var(--teal)" stroke-width="2" />
+      <text x="754" y="116" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="var(--ink)">map(r42) &rarr; commit r43</text>
+
+      <line x1="862" y1="92" x2="904" y2="58" stroke="var(--teal)" stroke-width="2.2" marker-end="url(#s-teal)" />
+      <line x1="862" y1="128" x2="904" y2="162" stroke="var(--teal)" stroke-width="2.2" marker-end="url(#s-teal)" />
+
+      <rect x="908" y="14" width="154" height="44" rx="4" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2" />
+      <text x="985" y="42" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">synced r43</text>
+
+      <rect x="908" y="162" width="154" height="44" rx="4" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2" />
+      <text x="985" y="190" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">synced r43</text>
+    </svg>
+  </div>
+</section>
+
+  <section class="slide" data-tab="Options" data-index="3" role="tabpanel">
+  <div class="slide-header">
+    <h1><span class="slide-num">04</span>Alternatives Evaluated &amp; Why We Chose This One</h1>
+    <span class="stack-tag">Benchmarked live on Windows 11 + Apple Silicon M5</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Architecture Option</th>
+          <th>State &amp; Agent Parity</th>
+          <th>Shell &amp; Toolchain Reality</th>
+          <th>Decision</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="chosen">
+          <td><strong>Node 26 + Effect 4.2 + Custom Core + ui-sdk + Electron 45</strong></td>
+          <td>100% owned serializable state; same core in Node &amp; UI; TS 7.1 native snapshots for code navigation.</td>
+          <td>~100 MB PrivWS; identical Blink on Win &amp; Mac; full shortcuts; real offscreen <code>capturePage</code>; matches <code>irudd-scope</code>.</td>
+          <td><span class="tag tag-ok">CHOSEN</span></td>
+        </tr>
+        <tr>
+          <td><strong>CodeMirror 6 + Effect + Electrobun</strong></td>
+          <td>Opaque CM6 DOM/facet island fights MCP control and future Code Map projections.</td>
+          <td>Still 87 MB PrivWS on Windows (62 MB WebView2 floor) + Bun/hutch Windows friction &amp; WKWebView Edit menu bug.</td>
+          <td><span class="tag tag-bad">REJECTED</span></td>
+        </tr>
+        <tr>
+          <td><strong>Tauri (Rust) / Wails (Go) + System WebView</strong></td>
+          <td>Splits core across Rust/Go and TS UI with extra serialization glue.</td>
+          <td>~65&ndash;80 MB PrivWS (same 62 MB WebView2 floor); Rust build/disk bloat; WebView2 vs WKWebView drift.</td>
+          <td><span class="tag tag-bad">REJECTED</span></td>
+        </tr>
+        <tr>
+          <td><strong>Native GPU UI (Zig/C SDL3 or Go Gio)</strong></td>
+          <td>Full ownership, lowest latency (~15&ndash;30 MB single process).</td>
+          <td>Drops <code>ui-sdk</code>/CSS/DOM; requires building widgets, text shaping, and an HTML rendering engine from scratch.</td>
+          <td><span class="tag tag-warn">DEFERRED</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-3 mt-24">
+    <div class="panel">
+      <h2>1. Own Every Byte of State</h2>
+      <p>Dropping CodeMirror isn't for RAM &mdash; it eliminates the opaque widget wall between core, agents, and future Code Maps.</p>
+    </div>
+    <div class="panel">
+      <h2>2. One Proven Toolchain</h2>
+      <p><code>vp</code> + pnpm + Node 26 (<code>node:sqlite</code>) + TS 7.1 removes dual-runtime friction and unlocks built-in TS language snapshots.</p>
+    </div>
+    <div class="panel">
+      <h2>3. Buy Cross-OS Parity</h2>
+      <p>Because WebView2 already costs ~62 MB on Windows, Electron's ~30 MB delta buys Win+Mac Blink parity, shortcuts, and offscreen screenshots.</p>
+    </div>
+  </div>
+</section>
+
+  <section class="slide" data-tab="Prior Art" data-index="4" role="tabpanel">
+  <div class="slide-header">
+    <h1><span class="slide-num">05</span>What Similar Editors Do &mdash; Borrow vs. Drop</h1>
+    <span class="stack-tag">Standing on proven data structures, cutting the bloat</span>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="card-top">
+        <h2>VS Code / Monaco</h2>
+        <span class="tag tag-info">Electron &middot; PieceTree</span>
+      </div>
+      <div class="delta-row"><span class="tag tag-ok">BORROW</span><span>Piece tree buffer + 60-line pooled DOM viewport + hidden <code>&lt;textarea&gt;</code> input sink.</span></div>
+      <div class="delta-row"><span class="tag tag-bad">DROP</span><span>Extension host sandboxing, trusted workspaces, Copilot chrome, heavy service DI.</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="card-top">
+        <h2>CodeMirror 6</h2>
+        <span class="tag tag-info">TS &middot; ChangeSet</span>
+      </div>
+      <div class="delta-row"><span class="tag tag-ok">BORROW</span><span>Immutable <code>ChangeSet</code> algebra (<code>compose</code>, <code>invert</code>, <code>map</code>) and pure state transactions.</span></div>
+      <div class="delta-row"><span class="tag tag-bad">DROP</span><span>Monolithic facet/plugin graph and contenteditable DOM ownership.</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="card-top">
+        <h2>Zed</h2>
+        <span class="tag tag-info">Rust &middot; GPUI &middot; CRDT</span>
+      </div>
+      <div class="delta-row"><span class="tag tag-ok">BORROW</span><span>Multiplayer buffer authority where local typing never blocks on background I/O.</span></div>
+      <div class="delta-row"><span class="tag tag-bad">DROP</span><span>Rust build/disk footprint and lack of native HTML/CSS rendering for previews.</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="card-top">
+        <h2>Xi Editor / Lapce</h2>
+        <span class="tag tag-info">Split Core + Thin UI</span>
+      </div>
+      <div class="delta-row"><span class="tag tag-ok">BORROW</span><span>Headless core authority decoupled from the window lifecycle.</span></div>
+      <div class="delta-row"><span class="tag tag-bad">AVOID</span><span>Async IPC roundtrip per keystroke (Xi's latency trap) &mdash; solved by running our core twice.</span></div>
+    </div>
+  </div>
+
+  <div class="panel-strong mt-20">
+    <div class="card-top">
+      <h2>Our Architectural Edge: Agents Live Inside the Live Revision Stream</h2>
+      <span class="tag tag-ok">Day 1 MCP</span>
+    </div>
+    <p>VS Code and Zed treat agents as file patchers or sidebar chat clients. <code>irudd-text</code> exposes the live buffer authority, unified command bus, viewport telemetry, and Electron <code>capturePage</code> over <code>effect/ai/McpServer</code> from Day 1.</p>
+  </div>
+</section>
+
+  <section class="slide" data-tab="Risks" data-index="5" role="tabpanel">
+  <div class="slide-header">
+    <h1><span class="slide-num">06</span>Riskiest &amp; Most Uncertain Parts</h1>
+    <span class="stack-tag">Prove R1 &amp; R4 before building workspace chrome</span>
+  </div>
+
+  <div class="risk-layout">
+    <div class="panel-strong">
+      <svg class="diag" viewBox="0 0 540 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Risk impact versus uncertainty quadrant">
+        <rect x="64" y="16" width="226" height="176" fill="var(--surface-2)" />
+        <rect x="290" y="16" width="236" height="176" fill="var(--red-bg)" />
+        <rect x="64" y="192" width="226" height="176" fill="var(--surface)" />
+        <rect x="290" y="192" width="236" height="176" fill="var(--amber-bg)" />
+
+        <line x1="64" y1="368" x2="526" y2="368" stroke="var(--border-strong)" stroke-width="2" />
+        <line x1="64" y1="16" x2="64" y2="368" stroke="var(--border-strong)" stroke-width="2" />
+        <line x1="290" y1="16" x2="290" y2="368" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
+        <line x1="64" y1="192" x2="526" y2="192" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
+
+        <text x="295" y="402" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">UNCERTAINTY &rarr;</text>
+        <text x="24" y="192" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)" transform="rotate(-90 24 192)">IMPACT &rarr;</text>
+        <text x="304" y="40" class="mono" font-size="14" font-weight="700" fill="var(--red)">SPIKE FIRST</text>
+
+        <circle cx="456" cy="76" r="22" fill="var(--red)" />
+        <text x="456" y="82" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R1</text>
+        <text x="456" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">IME / Dead Keys</text>
+
+        <circle cx="352" cy="128" r="21" fill="var(--red)" />
+        <text x="352" y="134" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R2</text>
+        <text x="352" y="169" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Soft Wrap</text>
+
+        <circle cx="206" cy="84" r="21" fill="var(--amber)" />
+        <text x="206" y="90" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R4</text>
+        <text x="206" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Edit Races</text>
+
+        <circle cx="394" cy="264" r="20" fill="var(--accent)" />
+        <text x="394" y="270" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R3</text>
+        <text x="394" y="304" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Embedded Lexers</text>
+
+        <circle cx="196" cy="274" r="20" fill="var(--teal)" />
+        <text x="196" y="280" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R5</text>
+        <text x="196" y="314" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">TS 7.1 / ui-sdk Beta</text>
+
+        <circle cx="122" cy="130" r="19" fill="var(--ink)" />
+        <text x="122" y="136" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--bg)">R6</text>
+        <text x="122" y="169" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">HTML Sandbox</text>
+      </svg>
+    </div>
+
+    <div class="stack-12">
+      <div class="risk-item">
+        <span class="risk-code tag-bad">R1</span>
+        <div><strong>IME, Dead Keys &amp; AltGr</strong> &mdash; Prove hidden <code>&lt;textarea&gt;</code> composition, Nordic keys, clipboard, and undo on Windows + macOS in Slice 0 first.</div>
+      </div>
+      <div class="risk-item">
+        <span class="risk-code tag-bad">R2</span>
+        <div><strong>Soft Wrap Coordinates</strong> &mdash; Essential for Markdown prose. Isolate inside a pure monospace wrap-run cache in <code>core-display</code>.</div>
+      </div>
+      <div class="risk-item">
+        <span class="risk-code tag-warn">R4</span>
+        <div><strong>Human + Agent Edit Races &amp; Undo</strong> &mdash; Tag agent undo groups separately and fuzz 100k concurrent ops against the 30-line string oracle.</div>
+      </div>
+      <div class="risk-item">
+        <span class="risk-code tag-info">R3</span>
+        <div><strong>Embedded Grammars (TSX, MD, HTML)</strong> &mdash; Fast stack-state line lexers first (&lt;25 &mu;s/viewport); Tree-sitter WASM only if structural folding demands it.</div>
+      </div>
+      <div class="risk-item">
+        <span class="risk-code tag-ok">R5</span>
+        <div><strong><code>tsc@7.1.2</code> vs <code>tsrs@rc.5</code> &amp; <code>ui-sdk</code></strong> &mdash; Pin workspace catalog; verify pointer-capture cleanup on <code>0.1.0-beta.26</code>.</div>
+      </div>
+      <div class="risk-item">
+        <span class="risk-code" style="background:var(--surface-2);border:1.5px solid var(--border-strong)">R6</span>
+        <div><strong>HTML Preview Safety</strong> &mdash; Sandboxed iframe default with an explicit trusted toggle for interactive local HTML.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  <section class="slide" data-tab="Modules" data-index="6" role="tabpanel">
+  <div class="slide-header">
+    <h1><span class="slide-num">07</span>Module Boundaries &amp; Strict Downward DAG</h1>
+    <span class="stack-tag">pnpm workspace &middot; zero circular dependencies</span>
+  </div>
+
+  <div class="panel-strong">
+    <svg class="diag" viewBox="0 0 1080 436" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-layer package dependency DAG">
+      <defs>
+        <marker id="d-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--ink)" />
+        </marker>
+        <marker id="d-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      <!-- Layer 0 -->
+      <rect x="4" y="4" width="1072" height="114" rx="4" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.5" />
+      <text x="20" y="32" class="mono" font-size="14" font-weight="700" fill="var(--accent)">LAYER 0 &mdash; Zero-Dependency Pure TypeScript (Node + Browser)</text>
+
+      <rect x="20" y="48" width="192" height="54" rx="3" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2" />
+      <text x="116" y="81" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">core-text</text>
+
+      <rect x="232" y="48" width="192" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="328" y="81" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">core-state</text>
+
+      <rect x="444" y="48" width="192" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="540" y="81" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">core-sync</text>
+
+      <rect x="656" y="48" width="192" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="752" y="81" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">core-tokens</text>
+
+      <rect x="868" y="48" width="192" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="964" y="81" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">core-display</text>
+
+      <!-- Layer 1 -->
+      <rect x="4" y="160" width="1072" height="114" rx="4" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.5" />
+      <text x="1060" y="188" text-anchor="end" class="mono" font-size="14" font-weight="700" fill="var(--teal)">LAYER 1 &mdash; Node 26 + Effect 4.2 + node:sqlite + TS 7.1</text>
+
+      <rect x="20" y="204" width="244" height="54" rx="3" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2" />
+      <text x="142" y="237" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">authority</text>
+
+      <rect x="288" y="204" width="248" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="412" y="237" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">workspace + nav</text>
+
+      <rect x="560" y="204" width="224" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="672" y="237" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">storage (SQLite)</text>
+
+      <rect x="808" y="204" width="252" height="54" rx="3" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2" />
+      <text x="934" y="237" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">mcp (McpServer)</text>
+
+      <!-- Layer 2 -->
+      <rect x="4" y="316" width="1072" height="116" rx="4" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.5" />
+      <text x="1060" y="344" text-anchor="end" class="mono" font-size="14" font-weight="700" fill="var(--amber)">LAYER 2 &mdash; Renderer UI &amp; Electron 45 Host</text>
+
+      <rect x="20" y="362" width="328" height="54" rx="3" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2" />
+      <text x="184" y="395" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">packages/editor-view</text>
+
+      <rect x="376" y="362" width="328" height="54" rx="3" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="540" y="395" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">packages/ui (@ui-sdk)</text>
+
+      <rect x="732" y="362" width="328" height="54" rx="3" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2" />
+      <text x="896" y="395" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="var(--ink)">apps/desktop (Electron)</text>
+
+      <!-- Orthogonal connectors routed exclusively in clear inter-layer channels (y=138, y=294) -->
+      <path d="M 116 102 V 200" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
+      <path d="M 328 102 V 138 H 164 V 200" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
+      <path d="M 540 102 V 138 H 212 V 200" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
+
+      <!-- Direct Layer 0 -> editor-view (replica + lexing + wrap) -->
+      <path d="M 752 102 V 138 H 1044 V 294 H 256 V 358" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#d-blue)" />
+      <path d="M 964 102 V 138" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4" />
+
+      <!-- Layer 1 horizontal collaboration -->
+      <path d="M 264 231 H 284" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
+      <path d="M 536 231 H 556" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
+      <path d="M 808 231 H 788" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
+
+      <!-- Layer 1 -> Layer 2 -->
+      <path d="M 142 258 V 358" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
+      <path d="M 412 258 V 294 H 540 V 358" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
+      <path d="M 934 258 V 358" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
+      <path d="M 704 389 H 728" fill="none" stroke="var(--ink)" stroke-width="2" marker-end="url(#d-ink)" />
+    </svg>
+  </div>
+
+  <div class="grid-2 mt-20">
+    <div class="panel">
+      <h2>Strict Ownership Rule</h2>
+      <p>Layer 0 never imports Node, Effect, or DOM. Layer 1 never imports React or Electron. UI components never mutate disk directly &mdash; every mutation flows through <code>authority</code>.</p>
+    </div>
+    <div class="panel">
+      <h2>One Validation Command</h2>
+      <p>Every change runs <code>vp run ready</code> locally before push: build, format check, lint, typecheck, fuzz tests, <code>@ui-sdk</code> UI tests, and Electron E2E.</p>
+    </div>
+  </div>
+</section>
+
+  <section class="slide" data-tab="Plan" data-index="7" role="tabpanel">
+  <div class="slide-header">
+    <h1><span class="slide-num">08</span>5 Vertical Slices &mdash; Hard Exit Gate per Slice</h1>
+    <span class="stack-tag">alundgren/irudd-text &middot; MIT</span>
+  </div>
+
+  <div class="stack-16">
+    <div class="slice" data-c="1">
+      <div>
+        <span class="tag tag-bad">De-risks R1</span>
+        <h2 style="margin-top:8px">Slice 0 &mdash; Scaffold &amp; Input Spike</h2>
+      </div>
+      <ul>
+        <li>Scaffold <code>vp</code> 1.11 + TS 7.1.2 + Effect 4.2.1 + <code>@ui-sdk/react</code> + Electron 45.8 + <code>AGENTS.md</code>.</li>
+        <li>Freeze <code>core-text</code> and <code>ChangeSet</code> with the 30-line string stub.</li>
+        <li>Build standalone <code>editor-view</code> page to test IME, dead keys, AltGr, and 60-line render budget.</li>
+      </ul>
+      <div class="gate-box">GATE: Native typing on Win &amp; Mac &middot; &lt;2 ms/frame</div>
+    </div>
+
+    <div class="slice" data-c="2">
+      <div>
+        <span class="tag tag-warn">De-risks R4</span>
+        <h2 style="margin-top:8px">Slice 1 &mdash; Core, SQLite &amp; MCP</h2>
+      </div>
+      <ul>
+        <li>Implement balanced piece tree; fuzz 100k random edit sequences against the string stub.</li>
+        <li>Wire <code>core-sync</code> OT rebase, SQLite WAL recovery, and <code>effect/ai/McpServer</code> tools.</li>
+      </ul>
+      <div class="gate-box">GATE: Concurrent human + MCP stress = 0 drift</div>
+    </div>
+
+    <div class="slice" data-c="3">
+      <div>
+        <span class="tag tag-info">De-risks R2 &amp; R3</span>
+        <h2 style="margin-top:8px">Slice 2 &mdash; Daily-Driver Shell</h2>
+      </div>
+      <ul>
+        <li>File tree, tabs, splits, and command palette with <code>@ui-sdk/react</code> + shadcn.</li>
+        <li>FS watcher, gitignore search, soft wrap, and stateful lexers (TS, JS, JSON, MD, HTML, CSS).</li>
+      </ul>
+      <div class="gate-box">GATE: Self-host editing irudd-text itself</div>
+    </div>
+
+    <div class="slice" data-c="4">
+      <div>
+        <span class="tag tag-info">De-risks R6</span>
+        <h2 style="margin-top:8px">Slice 3 &mdash; MD/HTML &amp; Vision</h2>
+      </div>
+      <ul>
+        <li>Split live Markdown preview scroll-synced via AST byte offsets.</li>
+        <li>Live HTML pane (sandboxed default + trusted toggle) and MCP <code>capturePage</code> + viewport state.</li>
+      </ul>
+      <div class="gate-box">GATE: Replaces VS Code for docs &amp; HTML</div>
+    </div>
+
+    <div class="slice" data-c="5">
+      <div>
+        <span class="tag tag-ok">TS 7.1 Payoff</span>
+        <h2 style="margin-top:8px">Slice 4 &mdash; Code Navigation</h2>
+      </div>
+      <ul>
+        <li>Wire TS 7.1 <code>typescript/sync</code> incremental snapshots directly to live authority buffers.</li>
+        <li>Expose go-to-definition, references, symbols, and diagnostics to both UI and MCP.</li>
+      </ul>
+      <div class="gate-box">GATE: Live TS navigation with zero tsserver</div>
+    </div>
+  </div>
+</section>
 </main>
 
 <script>
@@ -1096,7 +1131,12 @@
   let allMode = false;
   let theme = 'paper';
 
-  function render() {
+  function syncHash() {
+    const target = allMode ? '#all' : `#${idx + 1}`;
+    if (location.hash !== target) history.replaceState(null, '', target);
+  }
+
+  function render(updateHash = true) {
     document.body.classList.toggle('all-mode', allMode);
     allBtn.setAttribute('aria-pressed', String(allMode));
     slides.forEach((s, i) => s.classList.toggle('active', !allMode && i === idx));
@@ -1106,6 +1146,7 @@
     counter.textContent = allMode
       ? `ALL ${slides.length}`
       : `${String(idx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    if (updateHash) syncHash();
   }
 
   function go(n) {
@@ -1127,17 +1168,47 @@
     theme = theme === 'paper' ? 'iron' : 'paper';
     document.documentElement.setAttribute('data-theme', theme);
     themeBtn.textContent = theme === 'paper' ? 'Iron' : 'Paper';
+    themeBtn.setAttribute('aria-pressed', String(theme === 'iron'));
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(idx + 1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
-    else if (e.key === 'a' || e.key === 'A') { allMode = !allMode; render(); }
-    else if (e.key >= '1' && e.key <= String(slides.length)) { go(Number(e.key) - 1); }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === 'ArrowRight') {
+      if (!allMode) { e.preventDefault(); go(idx + 1); }
+    } else if (e.key === ' ') {
+      if (!allMode && tag !== 'BUTTON' && tag !== 'A') { e.preventDefault(); go(idx + 1); }
+    } else if (e.key === 'ArrowLeft') {
+      if (!allMode) { e.preventDefault(); go(idx - 1); }
+    } else if (e.key === 'Home') {
+      if (!allMode) { e.preventDefault(); go(0); }
+    } else if (e.key === 'End') {
+      if (!allMode) { e.preventDefault(); go(slides.length - 1); }
+    } else if (e.key === 'a' || e.key === 'A') {
+      allMode = !allMode;
+      render();
+    } else if (/^[1-9]$/.test(e.key)) {
+      const n = Number(e.key);
+      if (n <= slides.length) go(n - 1);
+    }
   });
 
-  render();
+  function applyHash() {
+    if (location.hash === '#all') {
+      allMode = true;
+    } else if (/^#\d+$/.test(location.hash)) {
+      const n = Number(location.hash.slice(1));
+      if (n >= 1 && n <= slides.length) {
+        allMode = false;
+        idx = n - 1;
+      }
+    }
+    render(false);
+  }
+
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
 })();
 </script>
 </body>

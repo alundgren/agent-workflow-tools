@@ -1,84 +1,125 @@
 ---
 name: plan-presentation
-description: Author a widescreen, low-noise / high-signal HTML architecture or plan presentation for a technical audience, using crisp inline SVG diagrams, minimal pseudocode, decision tables, risk maps, and vertical execution slices. Publish to Scope when available or deliver as a standalone self-contained HTML file. Use when presenting a proposed architecture, RFC, tradeoff review, system design, or incremental implementation plan.
+description: Build a widescreen, high-contrast HTML presentation for an architecture review, implementation or migration plan, RFC, tradeoff review, or technical report/postmortem, using inline SVG diagrams, concise pseudocode, decision tables, risk maps, and gated execution slices. Use when presenting a technical plan, design, or report that benefits from diagrams, structured comparisons, and step-through or linear reading.
 ---
 
-# Plan & architecture presentation
+# Plan & technical presentation
 
-> **Draft skill.** Built from a real architecture review ([assets/example-irudd-text.html](assets/example-irudd-text.html)) and documented with the reasoning behind the format in [references/design-rationale.md](references/design-rationale.md).
+Author a clean HTML slides fragment and compile it with `scripts/build.mjs` into one
+self-contained widescreen HTML file (`1220 px` stage, zero external dependencies). The shell
+provides Paper/Iron themes, keyboard navigation, `Scroll All` linear mode, URL hash links,
+and print styling.
 
-Create a single self-contained HTML presentation aimed at senior engineers or architects who want to evaluate a design fast. Prefer diagrams, interfaces, tables, and concrete gates over prose.
+## 1. Pick the delivery surface
 
-## 1. Pick the delivery surface first
+Do **not** cram a presentation into a narrow inline chat iframe (~700 px wide). Presentations
+need desktop width (`1220 px` stage):
 
-Do **not** cram an architecture presentation into a narrow inline chat iframe (~700 px wide). Presentations need desktop breathing room (`1220 px` stage).
+1. **Scope (when installed and active):** publish via
+   `irudd-scope add <file>.html --title "<Title>" --id <slug>` (or `update` on revisions).
+2. **Standalone browser / desktop preview:** deliver the compiled single-file HTML (use the
+   environment's full-width HTML preview if available, or hand back the absolute file path).
 
-1. **Scope (preferred when installed):** publish via `irudd-scope add <file>.html --title "<Title>" --id <slug>` (or `update` on later revisions).
-2. **Standalone browser file:** write a single HTML file with inline CSS, SVG, and JS (zero external CDN scripts or fonts) and give the person the absolute path.
+## 2. Choose the slide arc
 
-## 2. Visual and typographic rules
+Match the arc to what the reader needs to decide. See
+[references/slide-arcs.md](references/slide-arcs.md) for full slide-by-slide blueprints:
 
-Follow these strictly. They exist to prevent the two most common agent presentation failures: tiny low-contrast metadata and dashboard cramming.
+- **Architecture / system design (6–8 slides):** Topology -> Core Contract -> Key Flow ->
+  Options & Tradeoffs -> Prior Art (`BORROW`/`DROP`) -> Riskiest Parts -> Module DAG ->
+  Execution Slices.
+- **Implementation / migration plan (5–7 slides):** Target State & Delta -> Contracts &
+  Invariants -> Cutover Sequence -> Options & Tradeoffs -> Risks & Rollback -> Rollout Slices.
+- **Technical report / eval / postmortem (4–6 slides):** Executive Verdict -> Evidence &
+  Timeline -> Mechanism / Root Cause -> Findings Breakdown -> Gaps & Caveats -> Next Actions.
 
-- **No tiny grey-on-grey text.** If a word earns space on a slide, set it in full-contrast primary ink (`#141517` on Paper `#F4F1EA` / `#FFFFFF`, or `#F2F0EA` on Iron `#16181A` / `#1F2226`) at readable size:
-  - Body, tables, lists: `15–16 px`
-  - Code blocks and SVG diagram labels: `13–15 px`
-  - Slide titles: `30–34 px` bold
-  - If a subtitle, caption, or footnote isn't important enough to be full-contrast and readable, **delete it**.
-- **One visual focus per slide — never cram.** You have unlimited slides. Split dense topics across two slides (for example, `Core Contract` on Slide 2 and `Concurrency / Sync` on Slide 3) instead of shrinking fonts or squeezing five narrow columns into one row.
-- **Restrained editorial aesthetic.** Warm Paper (`#F4F1EA`) + crisp Ink (`#141517`) default with a working `Iron` dark toggle (`#16181A` / `#F2F0EA`). Cut-sheet `3–4 px` corners and solid `1.5–2 px` borders. No glassmorphism, ambient shadows, glowing borders, gradients, or tiny uppercase tracked eyebrows.
-- **Disciplined semantic accents.** Use four high-contrast technical ink colors strictly for meaning (layers, outcomes, risk severity) — never as decoration:
-  - Blue (`#1B4FD8` / `#7FB0FF`): primary/client layer or info tag
-  - Teal (`#0F6B5E` / `#5EEAD4`): authority/core layer or `CHOSEN` / `BORROW`
-  - Amber (`#9A4A07` / `#FBBF24`): secondary/agent layer or `DEFERRED` / medium risk
-  - Red (`#B42318` / `#F87171`): `REJECTED` / `DROP` / `SPIKE FIRST`
+Drop any slide that adds no decision value. **One visual focus per slide:** split dense topics
+across two slides rather than shrinking text or packing five columns into one row.
 
-## 3. Recommended slide arc
+## 3. Author the slides fragment
 
-Adapt the slide count to the subject (usually 6–8 slides). Drop any slide that adds no real decision value.
+Write `<slug>.slides.html` (UTF-8 without BOM) with a metadata header and one
+`<section class="slide" data-tab="Short Label">` per slide. Use
+[assets/example-irudd-text.slides.html](assets/example-irudd-text.slides.html) as a working
+reference.
 
-| # | Slide | Visual artifact | Goal |
-| --- | --- | --- | --- |
-| 01 | **Topology** | Full-width 3-tier SVG (`1080 px` viewBox) + 3 key metrics | Orient an architect in 10 seconds |
-| 02 | **Core Contract** | Clean interface/schema pseudocode + 2–3 invariant cards | Show what is frozen and who owns what |
-| 03 | **Key Flow / Concurrency** | Tight algorithm pseudocode + 3-lane SVG sequence diagram | Prove the hardest runtime interaction |
-| 04 | **Options & Tradeoffs** | 4-row decision table (`CHOSEN` / `REJECTED` / `DEFERRED`) + 3 axioms | Show what else was evaluated and why it lost |
-| 05 | **Prior Art** | 2×2 grid of comparable systems with explicit `BORROW` vs `DROP` rows | Ground choices in industry lessons |
-| 06 | **Riskiest Parts** | Impact × Uncertainty SVG quadrant + numbered containment list (`R1`–`R6`) | Surface unknowns honestly and show what spikes first |
-| 07 | **Module DAG** | Layered SVG dependency graph with orthogonal connectors | Make boundaries and allowed dependency direction falsifiable |
-| 08 | **Execution Plan** | Vertical slice rows (`Slice 0`..`N`), each with a hard `EXIT GATE` | Show how work lands incrementally without speculative machinery |
+```html
+<!-- deck: title="System X — Architecture Review" brand="system-x" -->
 
-## 4. Diagram and code hygiene
+<section class="slide" data-tab="Topology">
+  <div class="slide-header">
+    <h1><span class="slide-num">01</span>Headline Claim, Not a Generic Noun</h1>
+    <span class="stack-tag">Key context &middot; Versions &middot; Scope</span>
+  </div>
+  <!-- One primary visual artifact + brief supporting cards -->
+</section>
+```
 
-- **Size SVGs to the full stage:** use `viewBox="0 0 1080 <height>"` for full-width diagrams and `viewBox="0 0 540 420"` for half-width quadrants.
-- **Leave generous inner box padding:** keep SVG strings concise so every label clears its box border by at least `24 px`.
-- **Never cross arrows over text:** route cross-layer DAG edges orthogonally through dedicated horizontal channels between layer bands.
-- **Keep code blocks narrow enough to avoid horizontal scrolling** at `1220 px` stage width (`<= 58` characters per line in 2-column grids, `<= 90` in full-width blocks).
-- **Use HTML entities (`&mdash;`, `&ndash;`, `&middot;`, `&rarr;`, `&mu;`)** or write files strictly as UTF-8 without BOM so symbols never corrupt across shells or editors.
+### Built-in primitives (provided by `assets/shell.html`)
 
-## 5. Required interactive shell
+| Class / element | Use |
+| --- | --- |
+| `.slide-header`, `.slide-num`, `.stack-tag` | Slide heading row (`32 px` bold) + right-aligned context chip |
+| `.panel`, `.panel-strong` | White cut-sheet cards (`1.5 px` border / `2 px` primary focus border) |
+| `.grid-2`, `.grid-3`, `.risk-layout` | 2-col, 3-col, and `1.05fr / 1fr` quadrant-plus-list grids (`.mt-20`, `.mt-24`, `.stack-12`, `.stack-16`) |
+| `.metric-val` | Monospace headline number (`24 px`) inside a `.panel` |
+| `.code-bar` + `<pre>` | File/role header bar + dark code block (`.kw`, `.ty`, `.fn`, `.cm`, `.st` spans) |
+| `.table-wrap` + `<table>` | Crisp bordered comparison table (`<tr class="chosen">` highlights selected row) |
+| `.tag` + `.tag-ok` / `.tag-bad` / `.tag-warn` / `.tag-info` | Semantic badges: teal (`CHOSEN`/`BORROW`), red (`REJECTED`/`DROP`/`SPIKE FIRST`), amber (`DEFERRED`/medium risk), blue (info/client) |
+| `.card-top`, `.delta-row` | Prior-art / findings cards with aligned tag + description rows |
+| `.risk-item`, `.risk-code` | Numbered risk/caveat rows (`R1`..`R6`) |
+| `.slice` (`data-c="1..5"`), `.gate-box` | Vertical execution / action rows with a hard measurable `GATE:` box |
+| `<svg class="diag" viewBox="0 0 1080 H" role="img" aria-label="...">` | Full-width diagrams (`1080 px` viewBox) or half-width quadrants (`540x420`) |
 
-Include a lightweight sticky top bar (~30 lines of vanilla JS, zero dependencies):
+### Judgment rules (what the compiler cannot decide for you)
 
-- Slide counter (`01 / 08`) and direct clickable tabs for every slide.
-- `←` / `→` buttons and keyboard shortcuts (`ArrowLeft`, `ArrowRight`, `Space`, `1`–`9`).
-- **`Scroll All` (`A`) toggle** that expands all slides vertically with dividers for linear reading, `Ctrl+F` search, and printing.
-- **`Iron` / `Paper` theme toggle** switching `[data-theme]` CSS variables cleanly.
+- **Delete filler instead of muting it.** If a subtitle, eyebrow, or footnote is not important
+  enough to sit in full-contrast `--ink` at readable size, remove it.
+- **Keep SVG text comfortably inside boxes:** write concise labels with generous margin so
+  rendered text clears borders cleanly.
+- **Route DAG arrows orthogonally through empty inter-layer channels:** never run connector
+  lines across box text or layer titles.
+- **Use semantic color strictly for meaning** (layers, verdicts, risk severity), never as
+  decoration.
+- **Prefer HTML entities** (`&mdash;`, `&ndash;`, `&middot;`, `&rarr;`, `&mu;`) for symbols so
+  files survive Windows and POSIX shells cleanly.
 
-Use [assets/example-irudd-text.html](assets/example-irudd-text.html) as the structural and CSS starting point.
+## 4. Build and validate
 
-## 6. Mandatory visual check before publishing
+```sh
+node <this skill's folder>/scripts/build.mjs <slug>.slides.html <slug>.html
+```
 
-Before publishing to Scope or handing back the HTML file, render a screenshot of the deck at desktop width (`1280 px`) using whatever preview or browser tool is available and inspect it for:
+The script wraps your slides in [assets/shell.html](assets/shell.html), auto-generates topbar
+tabs and counters, and fails on: UTF-8 BOM or mojibake, external CDN scripts/stylesheets,
+`< 13 px` CSS or SVG text, faint grey/translucent text, glassmorphism/shadows/gradients,
+`<pre>` lines that scroll at `1220 px` (`> 62` chars in multi-column grids, `> 92` full-width),
+topbars likely to wrap, missing SVG `viewBox`/`aria-label`, and SVG labels estimated to
+overflow their enclosing `<rect>`.
 
-1. SVG text touching or overflowing box edges.
-2. Arrows crossing labels.
-3. Top bar or nav wrapping awkwardly onto two lines.
-4. Any low-contrast or undersized text (`< 13 px`).
-5. Horizontal scrollbars inside code blocks or tables at `1280 px`.
+If you edit a standalone HTML deck directly, validate it with:
 
-Fix every defect before publishing.
+```sh
+node <this skill's folder>/scripts/build.mjs --check <slug>.html
+```
 
-## 7. Further reading
+Write temporary `<slug>.slides.html` / `<slug>.html` files to a temporary directory unless the
+person asks to keep them in the repo.
 
-Read [references/design-rationale.md](references/design-rationale.md) when adapting the format to new kinds of plans or tuning the skill itself.
+## 5. Mandatory visual check at `1280 px`
+
+Static checks cannot see arrow collisions or visual crowding. Before publishing to Scope or
+handing back the HTML file, render/screenshot the compiled deck at `1280 px` desktop width
+using whatever browser or preview tool is available and verify:
+
+1. No SVG arrows crossing labels or layer titles.
+2. No text touching box borders or quadrant dividers.
+3. Topbar tabs stay on a single line and no `<pre>` or table scrolls horizontally.
+4. Both `Paper` and `Iron` themes stay crisp and balanced.
+
+Fix any defect in `<slug>.slides.html`, rebuild, and re-verify before delivering. Mention the
+deck controls once if the person has not used this format before (`←`/`→`/`1–9` to step,
+`A` for `Scroll All` / `Ctrl+F` / print, `Iron`/`Paper` for dark mode).
+
+Read [references/design-rationale.md](references/design-rationale.md) when evolving the format
+or tuning the shell itself.
