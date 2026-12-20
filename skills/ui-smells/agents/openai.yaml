@@ -1,0 +1,5 @@
+interface:
+  display_name: "UI smells"
+  short_description: "Check screens and UI copy for common AI-generated smells"
+policy:
+  allow_implicit_invocation: true
