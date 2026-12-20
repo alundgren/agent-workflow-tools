@@ -1,0 +1,222 @@
+<!-- deck: title="Job Queue v2 — Architecture Plan" brand="job-queue-v2" -->
+
+<section class="slide" data-tab="Topology">
+  <div class="slide-header">
+    <h1><span class="slide-num">01</span>Single-Writer Ledger + Stateless Workers</h1>
+    <span class="stack-tag">Node 22 &middot; SQLite WAL &middot; Zero broker</span>
+  </div>
+
+  <div class="panel-strong">
+    <svg class="diag" viewBox="0 0 1080 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three-tier queue topology">
+      <defs>
+        <marker id="m-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="m-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--teal)" />
+        </marker>
+      </defs>
+
+      <rect x="4" y="4" width="1072" height="108" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="20" y="30" class="mono" font-size="14" font-weight="700" fill="var(--accent)">INGRESS &amp; WORKERS &mdash; Stateless Processes</text>
+
+      <rect x="20" y="44" width="328" height="54" rx="3" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="2" />
+      <text x="36" y="68" font-size="15.5" font-weight="700" fill="var(--ink)">HTTP Producers</text>
+      <text x="36" y="88" class="mono" font-size="13.5" fill="var(--accent)">idempotency key &middot; payload</text>
+
+      <rect x="376" y="44" width="328" height="54" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+      <text x="392" y="68" font-size="15.5" font-weight="700" fill="var(--ink)">Worker Pool (N replicas)</text>
+      <text x="392" y="88" class="mono" font-size="13.5" fill="var(--ink)">lease + heartbeat &middot; ack/fail</text>
+
+      <rect x="732" y="44" width="328" height="54" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+      <text x="748" y="68" font-size="15.5" font-weight="700" fill="var(--ink)">Operator CLI</text>
+      <text x="748" y="88" class="mono" font-size="13.5" fill="var(--ink)">inspect &middot; replay &middot; drain</text>
+
+      <rect x="4" y="164" width="1072" height="112" rx="4" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.5" />
+      <text x="1060" y="190" text-anchor="end" class="mono" font-size="14" font-weight="700" fill="var(--teal)">COORDINATOR &mdash; Single Writer + SQLite WAL</text>
+
+      <rect x="20" y="204" width="510" height="56" rx="3" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2" />
+      <text x="36" y="228" font-size="15.5" font-weight="700" fill="var(--ink)">Lease &amp; Retry State Machine</text>
+      <text x="36" y="248" class="mono" font-size="13.5" font-weight="700" fill="var(--teal)">atomic claim &middot; monotonic fencing token</text>
+
+      <rect x="550" y="204" width="510" height="56" rx="3" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+      <text x="566" y="228" font-size="15.5" font-weight="700" fill="var(--ink)">Append-Only Job Log (SQLite WAL)</text>
+      <text x="566" y="248" class="mono" font-size="13.5" fill="var(--ink)">crash-safe commits &middot; dead-letter archive</text>
+
+      <!-- Orthogonal connectors routed in the clear inter-layer channel (y=138) -->
+      <path d="M 184 98 V 138 H 275 V 200" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#m-accent)" />
+      <path d="M 540 98 V 138 H 340 V 200" fill="none" stroke="var(--teal)" stroke-width="2.2" marker-start="url(#m-teal)" marker-end="url(#m-teal)" />
+      <path d="M 896 98 V 138 H 620 V 200" fill="none" stroke="var(--teal)" stroke-width="2.2" marker-end="url(#m-teal)" />
+    </svg>
+  </div>
+
+  <div class="grid-3 mt-20">
+    <div class="panel">
+      <div class="metric-val">18k jobs/s</div>
+      <p>Measured batched WAL write throughput on a single local NVMe disk.</p>
+    </div>
+    <div class="panel">
+      <div class="metric-val">0 External Brokers</div>
+      <p>Drops Redis ops overhead while keeping strict transactional enqueue.</p>
+    </div>
+    <div class="panel">
+      <div class="metric-val">Fenced Ack</div>
+      <p>Stale workers cannot complete or overwrite a job after lease expiry.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-tab="Contract">
+  <div class="slide-header">
+    <h1><span class="slide-num">02</span>Frozen Lease Contract &amp; Evaluated Options</h1>
+    <span class="stack-tag">packages/queue-core &middot; strict invariants</span>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="code-bar">
+        <span>packages/queue-core/src/types.ts</span>
+        <span class="tag tag-info">Frozen</span>
+      </div>
+      <pre><span class="kw">export interface</span> <span class="ty">Lease</span> {
+  <span class="kw">readonly</span> jobId: <span class="ty">string</span>;
+  <span class="kw">readonly</span> fenceToken: <span class="ty">number</span>;
+  <span class="kw">readonly</span> expiresAtMs: <span class="ty">number</span>;
+}
+
+<span class="kw">export interface</span> <span class="ty">QueueStore</span> {
+  <span class="fn">enqueue</span>(key: <span class="ty">string</span>, body: <span class="ty">Uint8Array</span>): <span class="ty">string</span>;
+  <span class="fn">claim</span>(workerId: <span class="ty">string</span>, ttlMs: <span class="ty">number</span>): <span class="ty">Lease</span> | <span class="kw">null</span>;
+  <span class="fn">ack</span>(jobId: <span class="ty">string</span>, fenceToken: <span class="ty">number</span>): <span class="ty">boolean</span>;
+}</pre>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Tradeoff</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="chosen">
+            <td><strong>SQLite WAL + Fence</strong></td>
+            <td>Single-node write ceiling; zero extra infra and atomic enqueue.</td>
+            <td><span class="tag tag-ok">CHOSEN</span></td>
+          </tr>
+          <tr>
+            <td><strong>Redis Streams</strong></td>
+            <td>Extra service to run; weak durability without AOF fsync penalty.</td>
+            <td><span class="tag tag-bad">REJECTED</span></td>
+          </tr>
+          <tr>
+            <td><strong>Postgres SKIP LOCKED</strong></td>
+            <td>Great durability; overkill until multi-region writers are needed.</td>
+            <td><span class="tag tag-warn">DEFERRED</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-tab="Risks">
+  <div class="slide-header">
+    <h1><span class="slide-num">03</span>Riskiest Parts &amp; Containment</h1>
+    <span class="stack-tag">Spike R1 before touching worker pool</span>
+  </div>
+
+  <div class="risk-layout">
+    <div class="panel-strong">
+      <svg class="diag" viewBox="0 0 540 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Risk impact versus uncertainty quadrant">
+        <rect x="64" y="16" width="226" height="176" fill="var(--surface-2)" />
+        <rect x="290" y="16" width="236" height="176" fill="var(--red-bg)" />
+        <rect x="64" y="192" width="226" height="176" fill="var(--surface)" />
+        <rect x="290" y="192" width="236" height="176" fill="var(--amber-bg)" />
+
+        <line x1="64" y1="368" x2="526" y2="368" stroke="var(--border-strong)" stroke-width="2" />
+        <line x1="64" y1="16" x2="64" y2="368" stroke="var(--border-strong)" stroke-width="2" />
+        <line x1="290" y1="16" x2="290" y2="368" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
+        <line x1="64" y1="192" x2="526" y2="192" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
+
+        <text x="295" y="402" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)">UNCERTAINTY &rarr;</text>
+        <text x="24" y="192" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="var(--ink)" transform="rotate(-90 24 192)">IMPACT &rarr;</text>
+        <text x="304" y="40" class="mono" font-size="14" font-weight="700" fill="var(--red)">SPIKE FIRST</text>
+
+        <circle cx="430" cy="86" r="22" fill="var(--red)" />
+        <text x="430" y="92" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R1</text>
+        <text x="430" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">WAL Contention</text>
+
+        <circle cx="192" cy="96" r="21" fill="var(--amber)" />
+        <text x="192" y="102" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R2</text>
+        <text x="192" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Clock Skew</text>
+
+        <circle cx="386" cy="272" r="20" fill="var(--accent)" />
+        <text x="386" y="278" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#FFFFFF">R3</text>
+        <text x="386" y="312" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Poison Payloads</text>
+      </svg>
+    </div>
+
+    <div class="stack-12">
+      <div class="risk-item">
+        <span class="risk-code tag-bad">R1</span>
+        <div><strong>WAL Checkpoint Stalls</strong> &mdash; Benchmark 20 concurrent workers under burst writes; keep transactions under 2 ms and checkpoint asynchronously.</div>
+      </div>
+      <div class="risk-item">
+        <span class="risk-code tag-warn">R2</span>
+        <div><strong>Worker Clock Skew</strong> &mdash; Compute lease deadlines solely from the coordinator clock; reject acks whose <code>fenceToken</code> is stale.</div>
+      </div>
+      <div class="risk-item">
+        <span class="risk-code tag-info">R3</span>
+        <div><strong>Poison Payloads</strong> &mdash; Cap retries at 5 with exponential backoff, then move to the dead-letter table for CLI replay.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-tab="Plan">
+  <div class="slide-header">
+    <h1><span class="slide-num">04</span>Vertical Slices &mdash; Hard Exit Gate per Slice</h1>
+    <span class="stack-tag">Incremental rollout &middot; zero big-bang cutover</span>
+  </div>
+
+  <div class="stack-16">
+    <div class="slice" data-c="1">
+      <div>
+        <span class="tag tag-bad">De-risks R1</span>
+        <h2 style="margin-top:8px">Slice 0 &mdash; WAL Benchmark</h2>
+      </div>
+      <ul>
+        <li>Freeze <code>QueueStore</code> contract and build the SQLite WAL schema.</li>
+        <li>Stress-test 20 workers with forced crash recovery and checkpoint latency logging.</li>
+      </ul>
+      <div class="gate-box">GATE: p99 claim &lt; 4 ms &middot; 0 lost jobs</div>
+    </div>
+
+    <div class="slice" data-c="2">
+      <div>
+        <span class="tag tag-warn">De-risks R2</span>
+        <h2 style="margin-top:8px">Slice 1 &mdash; Shadow Workers</h2>
+      </div>
+      <ul>
+        <li>Dual-enqueue read-only jobs alongside the legacy queue and diff outcomes.</li>
+        <li>Verify stale-worker fencing under simulated network pauses.</li>
+      </ul>
+      <div class="gate-box">GATE: 72 h shadow run &middot; 0 duplicate side effects</div>
+    </div>
+
+    <div class="slice" data-c="3">
+      <div>
+        <span class="tag tag-ok">Cutover</span>
+        <h2 style="margin-top:8px">Slice 2 &mdash; Production Cutover</h2>
+      </div>
+      <ul>
+        <li>Flip production traffic by job type with one-flag rollback to legacy queue.</li>
+        <li>Enable dead-letter alerts and retire Redis broker once drained.</li>
+      </ul>
+      <div class="gate-box">GATE: 100% traffic migrated &middot; Redis decommissioned</div>
+    </div>
+  </div>
+</section>

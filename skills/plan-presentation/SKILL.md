@@ -13,12 +13,9 @@ and print styling.
 ## 1. Pick the delivery surface
 
 Do **not** cram a presentation into a narrow inline chat iframe (~700 px wide). Presentations
-need desktop width (`1220 px` stage):
-
-1. **Scope (when installed and active):** publish via
-   `irudd-scope add <file>.html --title "<Title>" --id <slug>` (or `update` on revisions).
-2. **Standalone browser / desktop preview:** deliver the compiled single-file HTML (use the
-   environment's full-width HTML preview if available, or hand back the absolute file path).
+need desktop width (`1220 px` stage): deliver the compiled single-file HTML using whatever
+full-width desktop HTML preview the environment offers, or hand back the absolute file path
+so the person can open it in a browser.
 
 ## 2. Choose the slide arc
 
@@ -40,8 +37,7 @@ across two slides rather than shrinking text or packing five columns into one ro
 
 Write `<slug>.slides.html` (UTF-8 without BOM) with a metadata header and one
 `<section class="slide" data-tab="Short Label">` per slide. Use
-[assets/example-irudd-text.slides.html](assets/example-irudd-text.slides.html) as a working
-reference.
+[assets/example.slides.html](assets/example.slides.html) as a working reference.
 
 ```html
 <!-- deck: title="System X — Architecture Review" brand="system-x" -->
@@ -108,9 +104,9 @@ person asks to keep them in the repo.
 
 ## 5. Mandatory visual check at `1280 px`
 
-Static checks cannot see arrow collisions or visual crowding. Before publishing to Scope or
-handing back the HTML file, render/screenshot the compiled deck at `1280 px` desktop width
-using whatever browser or preview tool is available and verify:
+Static checks cannot see arrow collisions or visual crowding. Before handing back the HTML
+file, render/screenshot the compiled deck at `1280 px` desktop width using whatever browser
+or preview tool is available and verify:
 
 1. No SVG arrows crossing labels or layer titles.
 2. No text touching box borders or quadrant dividers.

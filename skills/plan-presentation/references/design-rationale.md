@@ -1,7 +1,7 @@
 # Design rationale: why this presentation format works
 
 This note records the decisions and iteration lessons behind `plan-presentation` (exemplified
-by [assets/example-irudd-text.slides.html](../assets/example-irudd-text.slides.html)). Use it
+by [assets/example.slides.html](../assets/example.slides.html)). Use it
 when adapting the format to new kinds of plans or updating the shell itself.
 
 ## 1. Why standalone widescreen HTML instead of inline chat or Markdown
@@ -20,8 +20,7 @@ contrast.
 A **single self-contained widescreen HTML file** (`1220 px` centered stage, inline SVG + CSS +
 lightweight vanilla JS) solves all of it:
 
-- Publishes directly to Scope (`irudd-scope add`) or opens in any browser with zero server and
-  zero external assets.
+- Opens directly in any browser with zero server and zero external assets.
 - Gives exact coordinate control over SVG boxes, spacing, and orthogonal routing.
 - Supports live stepping (`Slides` mode), async reading / `Ctrl+F` (`Scroll All` mode), direct
   slide links (`#1`..`#N`, `#all`), and clean `@media print` output.
@@ -67,7 +66,7 @@ spacious slides with one dominant visual artifact each.
 ## 4. Why "Paper on the bench" (`Paper` default + `Iron` toggle)
 
 Default dark-card decks with faint `1 px` borders, blurred panels, and neon accents have weak
-figure-ground contrast and visually blend into dark editors and Scope's dark frame.
+figure-ground contrast and visually blend into dark editors and dark browser chrome.
 
 Warm off-white Paper (`#F4F1EA`) with solid white panels (`#FFFFFF`), deep Ink (`#141517`),
 crisp `1.5–2 px` borders, and `3–4 px` cut-sheet corners creates immediate separation — like

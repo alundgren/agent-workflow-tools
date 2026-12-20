@@ -7,7 +7,7 @@ between **4 and 8 slides**.
 ## 1. Architecture & system design (6–8 slides)
 
 Use for new systems, major refactors, RFCs, and technology choices. Reference example:
-[assets/example-irudd-text.slides.html](../assets/example-irudd-text.slides.html).
+[assets/example.slides.html](../assets/example.slides.html).
 
 | # | Slide | Visual artifact | Question answered |
 | --- | --- | --- | --- |
